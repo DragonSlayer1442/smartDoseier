@@ -1,0 +1,793 @@
+[
+  {
+    "dossier_id": "DOS-2026-EKB-001",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 3,
+    "phase_name": "Verifikimi i kushteve ligjore",
+    "days_stuck": 18,
+    "urgency_level": "HIGH",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Sokol Rama",
+      "nid": "J40115022K",
+      "family_members_count": 4,
+      "monthly_income_lek": 8500
+    },
+    "property": {
+      "address": "Rruga e Kavajës, Pallati 8, Ap. 12, Tiranë",
+      "cadastral_zone": "8155",
+      "base_value_lek": 1200000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-04-15",
+        "notes": "Njoftimi publik u afishua në ekb.gov.al"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-04-22",
+        "notes": "Aplikimi u dorëzua fizikisht në sportel"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "verification_source": "ASHK-IPRO Portal",
+        "extracted_meta": {
+          "registration_number": "ASHK-TR-5521",
+          "date_issued": "2025-11-03"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Missing",
+        "verification_source": "Manual Entry",
+        "extracted_meta": null
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020 dhe VKM 898/2020",
+      "financial_audit_prediction": "Income is under 9,000 Lek. Automatically qualifies for 100% market price reduction on land value once family certificate is verified.",
+      "process_bottleneck_warning": "CRITICAL: Missing Family Certificate blocks legal verification. No direct API with civil registry.",
+      "next_step_action": "Request digital copy of missing Family Certificate from e-Albania repository or prompt user via mobile dispatcher."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-101",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 3,
+    "phase_name": "Verifikimi i kushteve ligjore",
+    "days_stuck": 22,
+    "urgency_level": "HIGH",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Ilir Meta",
+      "nid": "H60114099M",
+      "family_members_count": 5,
+      "monthly_income_lek": 8200
+    },
+    "property": {
+      "address": "Bulevardi Bajram Curri, Pallati 45, Ap. 3, Tiranë",
+      "cadastral_zone": "8160",
+      "base_value_lek": 1400000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-05-01",
+        "notes": "Njoftimi publik u afishua në ekb.gov.al"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-05-05",
+        "notes": "Aplikimi i qytetarit u dorëzua plotësisht fizikisht në sportel"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "verification_source": "ASHK-IPRO Portal",
+        "extracted_meta": {
+          "registration_number": "ASHK-TR-8812",
+          "date_issued": "2025-09-12"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Missing",
+        "verification_source": "Manual Entry",
+        "extracted_meta": null
+      },
+      {
+        "document_name": "Dokument i Skanuar",
+        "status": "Verified",
+        "verification_source": "Gemini Vision Extract",
+        "extracted_meta": {
+          "document_type": "State Maturity Exam Result",
+          "registration_number": "261960700018",
+          "date_issued": "2026",
+          "owner_name": null,
+          "members_count": null
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020 dhe VKM 898/2020",
+      "financial_audit_prediction": "Income is under 9,000 Lek. Automatically qualifies for 100% market price reduction on land value once family certificate is verified.",
+      "process_bottleneck_warning": "CRITICAL: No direct API with ASHK. Verification is currently stalled due to manual confirmation loops via institutional email.",
+      "next_step_action": "Request digital copy of missing Family Certificate from e-Albania repository or prompt user via mobile dispatcher."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-102",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 4,
+    "phase_name": "Llogaritja e vlerës së privatizimit",
+    "days_stuck": 3,
+    "urgency_level": "MEDIUM",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Valbona Selimi",
+      "nid": "I25519044W",
+      "family_members_count": 3,
+      "monthly_income_lek": 11800
+    },
+    "property": {
+      "address": "Lagjja 1, Rruga Taulantia, Ndërtesa 12, Durrës",
+      "cadastral_zone": "8512",
+      "base_value_lek": 950000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-06-01"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-06-03"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2026-06-15"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": {
+          "registration_number": "ASHK-DR-3211"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Verified",
+        "extracted_meta": {
+          "members_count": 3
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020",
+      "financial_audit_prediction": "Income is between 9,000 and 14,000 Lek. Qualifies for exactly 50% market price reduction. Final calculated land price must equal 475,000 Lek.",
+      "process_bottleneck_warning": "WARNING: Calculation step is scheduled for external manual entry via a local Excel sheet with zero system audit logging trail.",
+      "next_step_action": "Execute the 'Approve Smart Calculation' button to bypass manual Excel calculation, auto-compute the 50% reduction, and commit to database."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-103",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 2,
+    "phase_name": "Dorëzimi i aplikimit",
+    "days_stuck": 2,
+    "urgency_level": "LOW",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Arta Gjini",
+      "nid": "K30822011P",
+      "family_members_count": 2,
+      "monthly_income_lek": 7800
+    },
+    "property": {
+      "address": "Rruga Myslym Shyri, Pallati 3, Ap. 7, Tiranë",
+      "cadastral_zone": "8142",
+      "base_value_lek": 1100000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-06-10",
+        "notes": "Njoftimi publik"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": {
+          "registration_number": "ASHK-TR-9901"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Verified",
+        "extracted_meta": {
+          "members_count": 2
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020",
+      "financial_audit_prediction": "Income under 9,000 Lek. Will qualify for 100% reduction upon completion of application delivery.",
+      "process_bottleneck_warning": "LOW: Awaiting physical delivery confirmation at EKB counter.",
+      "next_step_action": "Confirm physical application receipt and advance to legal verification phase."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-104",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 4,
+    "phase_name": "Llogaritja e vlerës së privatizimit",
+    "days_stuck": 8,
+    "urgency_level": "HIGH",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Dritan Hoxha",
+      "nid": "L41230055R",
+      "family_members_count": 2,
+      "monthly_income_lek": 15200
+    },
+    "property": {
+      "address": "Rruga Dëshmorët e Kombit, Pallati 22, Ap. 15, Tiranë",
+      "cadastral_zone": "8171",
+      "base_value_lek": 1800000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-03-01"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-03-10"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2026-04-05"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": {
+          "registration_number": "ASHK-TR-4412"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Verified",
+        "extracted_meta": {
+          "members_count": 2
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020",
+      "financial_audit_prediction": "Income exceeds 14,000 Lek. Qualifies for 0% market price reduction. Final land price must equal full base value of 1,800,000 Lek.",
+      "process_bottleneck_warning": "HIGH: Excel sheet shows incorrect 50% reduction applied. Value mismatch detected — manual override without audit trail.",
+      "next_step_action": "Run legal formula auditor to flag Excel mismatch and enforce 0% reduction rule."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-105",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 5,
+    "phase_name": "Miratimi hierarkik",
+    "days_stuck": 6,
+    "urgency_level": "MEDIUM",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Elsa Berisha",
+      "nid": "M52341166S",
+      "family_members_count": 4,
+      "monthly_income_lek": 10500
+    },
+    "property": {
+      "address": "Lagjja 5, Rruga Skënderbeu, Ndërtesa 7, Vlorë",
+      "cadastral_zone": "9201",
+      "base_value_lek": 720000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-02-01"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-02-15"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2026-03-01"
+      },
+      {
+        "phase": 4,
+        "status": "Completed",
+        "date": "2026-05-20",
+        "notes": "Vlera e llogaritur: 360,000 Lek (50% reduktim)"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": {
+          "registration_number": "ASHK-VL-2100"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Verified",
+        "extracted_meta": {
+          "members_count": 4
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020",
+      "financial_audit_prediction": "50% reduction correctly applied. Final value 360,000 Lek verified.",
+      "process_bottleneck_warning": "MEDIUM: Awaiting director signature. Manual approval queue with 6-day delay.",
+      "next_step_action": "Escalate to mobile admin panel for biometric quick override approval."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-106",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 7,
+    "phase_name": "Regjistrimi final",
+    "days_stuck": 1,
+    "urgency_level": "LOW",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Fatos Kola",
+      "nid": "N63452277T",
+      "family_members_count": 3,
+      "monthly_income_lek": 6500
+    },
+    "property": {
+      "address": "Rruga Elbasanit, Pallati 11, Ap. 4, Tiranë",
+      "cadastral_zone": "8133",
+      "base_value_lek": 890000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2025-10-01"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2025-10-15"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2025-11-01"
+      },
+      {
+        "phase": 4,
+        "status": "Completed",
+        "date": "2026-01-10"
+      },
+      {
+        "phase": 5,
+        "status": "Completed",
+        "date": "2026-03-01"
+      },
+      {
+        "phase": 6,
+        "status": "Completed",
+        "date": "2026-05-01",
+        "notes": "Kontrata e privatizimit u nënshkrua"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": {
+          "registration_number": "ASHK-TR-1100"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Verified",
+        "extracted_meta": {
+          "members_count": 3
+        }
+      },
+      {
+        "document_name": "Kontrata e Privatizimit",
+        "status": "Verified",
+        "extracted_meta": {
+          "contract_date": "2026-05-01"
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020",
+      "financial_audit_prediction": "100% reduction applied. Final registration value 0 Lek land price.",
+      "process_bottleneck_warning": "LOW: Final cadastral registration pending at ASHK. Near completion.",
+      "next_step_action": "Submit final registration request to ASHK cadastral office."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-SHP-201",
+    "procedure_type": "Shpronësimi për Interes Publik",
+    "current_phase": 6,
+    "phase_name": "Afati i Njoftimit dhe Ankimimit",
+    "days_stuck": 14,
+    "urgency_level": "CRITICAL",
+    "appeal_days_remaining": 16,
+    "applicant": {
+      "full_name": "Agim Krasniqi",
+      "nid": "G50921088E",
+      "family_members_count": 1,
+      "monthly_income_lek": null
+    },
+    "property": {
+      "address": "Gjurma e Aksit Rrugor, Autostrada Tiranë-Durrës, Km 8",
+      "cadastral_zone": "3291",
+      "base_value_lek": 5200000,
+      "current_owner_institutional": "Private Property (Individual)"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-04-10",
+        "notes": "Identifikimi i nevojës publike nga Bashkia"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-04-20",
+        "notes": "Këshilli i Ministrave nxjerr VKM Nr. 506 për shpalljen e interesit publik"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2026-05-01"
+      },
+      {
+        "phase": 4,
+        "status": "Completed",
+        "date": "2026-05-15"
+      },
+      {
+        "phase": 5,
+        "status": "Completed",
+        "date": "2026-06-01",
+        "notes": "Hartimi i Aktit zyrtar të Rivlerësimit nga Komisioni ASHSH"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "VKM - Shpallje Interesi Publik",
+        "status": "Verified",
+        "extracted_meta": {
+          "vkm_number": "506"
+        }
+      },
+      {
+        "document_name": "Akti i Rivlerësimit Zyrtar",
+        "status": "Verified",
+        "extracted_meta": {
+          "proposed_compensation_lek": 5200000,
+          "date_issued": "2026-06-01"
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "Ligji për Shpronësimet / VKM 506",
+      "financial_audit_prediction": "Fixed compensation set to 5,200,000 Lek based on active market evaluation coordinates via urban GIS data matching.",
+      "process_bottleneck_warning": "CRITICAL: Official notification was dispatched exclusively via physical postal letter. 14 out of the 30 legal appeal days have elapsed. High risk of citizen missing window to appeal to Administrative Court.",
+      "next_step_action": "Utilize Mobile AI Multi-Channel Dispatcher to automatically generate and send an encrypted tracking link via simulated SMS/WhatsApp to the citizen."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-SHP-003",
+    "procedure_type": "Shpronësimi për Interes Publik",
+    "current_phase": 6,
+    "phase_name": "Afati i Njoftimit dhe Ankimimit",
+    "days_stuck": 12,
+    "urgency_level": "CRITICAL",
+    "appeal_days_remaining": 18,
+    "applicant": {
+      "full_name": "Agim Krasniqi",
+      "nid": "G50921088E",
+      "family_members_count": 1,
+      "monthly_income_lek": null
+    },
+    "property": {
+      "address": "Zona Industriale, Kombinat, Tiranë",
+      "cadastral_zone": "3310",
+      "base_value_lek": 4500000,
+      "current_owner_institutional": "Private Property (Individual)"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-03-15"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-04-01"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2026-04-20"
+      },
+      {
+        "phase": 4,
+        "status": "Completed",
+        "date": "2026-05-10"
+      },
+      {
+        "phase": 5,
+        "status": "Completed",
+        "date": "2026-05-25"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "VKM - Shpallje Interesi Publik",
+        "status": "Verified",
+        "extracted_meta": {
+          "vkm_number": "412"
+        }
+      },
+      {
+        "document_name": "Akti i Rivlerësimit Zyrtar",
+        "status": "Verified",
+        "extracted_meta": {
+          "proposed_compensation_lek": 4500000,
+          "date_issued": "2026-05-25"
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "Ligji për Shpronësimet / VKM 412",
+      "financial_audit_prediction": "Fixed compensation set to 4,500,000 Lek based on market evaluation.",
+      "process_bottleneck_warning": "CRITICAL: Notification sent exclusively via physical postal letter. 12 of 30 legal appeal days elapsed.",
+      "next_step_action": "Dispatch multi-channel notification with tracking QR link to citizen immediately."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-SHP-202",
+    "procedure_type": "Shpronësimi për Interes Publik",
+    "current_phase": 3,
+    "phase_name": "Inventarizimi",
+    "days_stuck": 21,
+    "urgency_level": "MEDIUM",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Mira Leka",
+      "nid": "F39819033D",
+      "family_members_count": 2,
+      "monthly_income_lek": null
+    },
+    "property": {
+      "address": "Fshati Bërzhitë, Njësia Administrative Kamëz",
+      "cadastral_zone": "2845",
+      "base_value_lek": 2100000,
+      "current_owner_institutional": "Private Property (Individual)"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-02-01"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-02-20",
+        "notes": "VKM Nr. 388 për interes publik"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "VKM - Shpallje Interesi Publik",
+        "status": "Verified",
+        "extracted_meta": {
+          "vkm_number": "388"
+        }
+      },
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": {
+          "registration_number": "ASHK-KZ-7788"
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "Ligji për Shpronësimet / VKM 388",
+      "financial_audit_prediction": "Inventory valuation pending. Estimated compensation 2,100,000 Lek.",
+      "process_bottleneck_warning": "MEDIUM: No ASHK–Min.Ekonomi API integration. Inventory stalled at manual cross-institutional handoff.",
+      "next_step_action": "Request cadastral inventory data via institutional email loop."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-SHP-203",
+    "procedure_type": "Shpronësimi për Interes Publik",
+    "current_phase": 5,
+    "phase_name": "Akti i Rivlerësimit",
+    "days_stuck": 9,
+    "urgency_level": "HIGH",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Petrit Deda",
+      "nid": "E28708022C",
+      "family_members_count": 3,
+      "monthly_income_lek": null
+    },
+    "property": {
+      "address": "Rruga Nacionale SH4, Km 15, Fier",
+      "cadastral_zone": "4102",
+      "base_value_lek": 3800000,
+      "current_owner_institutional": "Private Property (Individual)"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-01-10"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2026-02-01"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2026-03-15"
+      },
+      {
+        "phase": 4,
+        "status": "Completed",
+        "date": "2026-05-01"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "VKM - Shpallje Interesi Publik",
+        "status": "Verified",
+        "extracted_meta": {
+          "vkm_number": "445"
+        }
+      },
+      {
+        "document_name": "Raporti i Vlerësimit Teknik",
+        "status": "Verified",
+        "extracted_meta": {
+          "evaluated_value_lek": 3800000
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "Ligji për Shpronësimet / VKM 445",
+      "financial_audit_prediction": "Technical evaluation complete. Proposed compensation 3,800,000 Lek.",
+      "process_bottleneck_warning": "HIGH: Reassessment act pending commission signature. 9 days stuck in manual queue.",
+      "next_step_action": "Escalate to ASHSH commission for urgent signature via mobile admin approval."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-SHP-204",
+    "procedure_type": "Shpronësimi për Interes Publik",
+    "current_phase": 7,
+    "phase_name": "Gjykata Administrative",
+    "days_stuck": 12,
+    "urgency_level": "MEDIUM",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Shpresa Ndoci",
+      "nid": "D17607011B",
+      "family_members_count": 4,
+      "monthly_income_lek": null
+    },
+    "property": {
+      "address": "Lagjja Partizani, Rruga e Dëshmorëve, Shkodër",
+      "cadastral_zone": "5201",
+      "base_value_lek": 2900000,
+      "current_owner_institutional": "Private Property (Individual)"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2025-08-01"
+      },
+      {
+        "phase": 2,
+        "status": "Completed",
+        "date": "2025-09-01"
+      },
+      {
+        "phase": 3,
+        "status": "Completed",
+        "date": "2025-10-15"
+      },
+      {
+        "phase": 4,
+        "status": "Completed",
+        "date": "2025-12-01"
+      },
+      {
+        "phase": 5,
+        "status": "Completed",
+        "date": "2026-01-15"
+      },
+      {
+        "phase": 6,
+        "status": "Completed",
+        "date": "2026-02-20",
+        "notes": "Njoftimi u dorëzua"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "VKM - Shpallje Interesi Publik",
+        "status": "Verified",
+        "extracted_meta": {
+          "vkm_number": "301"
+        }
+      },
+      {
+        "document_name": "Ankim Administrativ",
+        "status": "Verified",
+        "extracted_meta": {
+          "filing_date": "2026-03-10",
+          "court": "Gjykata Administrative e Shkodrës"
+        }
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "Ligji për Shpronësimet / VKM 301",
+      "financial_audit_prediction": "Appeal filed. Original compensation 2,900,000 Lek under judicial review.",
+      "process_bottleneck_warning": "MEDIUM: Administrative court appeal filed. 12 days awaiting first hearing date.",
+      "next_step_action": "Monitor court calendar and notify citizen of hearing date via mobile dispatcher."
+    }
+  }
+]
