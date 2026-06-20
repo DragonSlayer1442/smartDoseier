@@ -10,7 +10,10 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
+import { DocumentUpload } from "@/components/DocumentUpload";
 import { fetchDossier, type Dossier } from "@/lib/api";
+import { canAccessDossier, useCitizenAuth } from "@/context/CitizenAuth";
+import { useCitizen } from "@/context/CitizenContext";
 import { TimelineTracker } from "@/components/TimelineTracker";
 import { PlainLanguageWidget } from "@/components/PlainLanguageWidget";
 import { NotificationDispatcher } from "@/components/NotificationDispatcher";
@@ -19,22 +22,47 @@ import { colors, spacing, radius, urgencyColor } from "@/constants/theme";
 export default function TrackDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { session } = useCitizenAuth();
+  const { lastDossierId } = useCitizen();
   const [dossier, setDossier] = useState<Dossier | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [denied, setDenied] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     fetchDossier(id)
-      .then(setDossier)
+      .then((d) => {
+        if (!canAccessDossier(d.dossier_id, d.applicant.nid, session, lastDossierId)) {
+          setDenied(true);
+          return;
+        }
+        setDossier(d);
+      })
       .catch((e) => setError(e instanceof Error ? e.message : "Gabim"))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, session, lastDossierId]);
 
   if (loading) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.terracotta} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} />
+      </Screen>
+    );
+  }
+
+  if (denied) {
+    return (
+      <Screen>
+        <View style={styles.errorWrap}>
+          <Ionicons name="lock-closed" size={48} color={colors.textMuted} />
+          <Text style={styles.errorText}>
+            Nuk keni akses në këtë dosje. Hyni me NID tuaj ose skanoni QR-në tuaj.
+          </Text>
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.replace("/citizen/login")}>
+            <Text style={styles.backText}>Hyr</Text>
+          </TouchableOpacity>
+        </View>
       </Screen>
     );
   }
@@ -58,7 +86,7 @@ export default function TrackDetailScreen() {
   return (
     <Screen edges={["top"]}>
       <TouchableOpacity style={styles.back} onPress={() => router.back()}>
-        <Ionicons name="arrow-back" size={22} color={colors.paper} />
+        <Ionicons name="arrow-back" size={22} color={colors.text} />
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -92,6 +120,8 @@ export default function TrackDetailScreen() {
         <Text style={styles.sectionTitle}>Gjurma e Procesit</Text>
         <TimelineTracker dossier={dossier} />
 
+        <DocumentUpload dossier={dossier} onUpdated={setDossier} />
+
         <PlainLanguageWidget dossier={dossier} />
         <NotificationDispatcher dossier={dossier} />
 
@@ -110,29 +140,29 @@ const styles = StyleSheet.create({
   back: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   content: { paddingHorizontal: spacing.lg, paddingBottom: 120 },
   hero: {
-    backgroundColor: colors.inkLight,
+    backgroundColor: colors.bgCard,
     borderRadius: radius.xl,
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.inkMuted,
+    borderColor: colors.border,
     marginBottom: spacing.lg,
   },
   heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  dossierId: { fontSize: 13, fontFamily: "monospace", color: colors.terracotta },
+  dossierId: { fontSize: 13, fontFamily: "monospace", color: colors.primary },
   urgencyBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
   urgencyText: { fontSize: 11, fontWeight: "800" },
-  applicant: { fontSize: 24, fontWeight: "800", color: colors.paper, marginTop: spacing.sm },
+  applicant: { fontSize: 22, fontWeight: "800", color: colors.text, marginTop: spacing.sm },
   address: { fontSize: 14, color: colors.textSecondary, marginTop: 4, lineHeight: 20 },
   phaseCard: {
     marginTop: spacing.lg,
-    backgroundColor: colors.inkMuted,
+    backgroundColor: colors.primarySoft,
     borderRadius: radius.md,
     padding: spacing.md,
     borderLeftWidth: 4,
-    borderLeftColor: colors.terracotta,
+    borderLeftColor: colors.primary,
   },
-  phaseLabel: { fontSize: 10, fontWeight: "800", color: colors.terracotta, letterSpacing: 1.5 },
-  phaseName: { fontSize: 18, fontWeight: "700", color: colors.paper, marginTop: 4 },
+  phaseLabel: { fontSize: 10, fontWeight: "800", color: colors.primary, letterSpacing: 1.5 },
+  phaseName: { fontSize: 17, fontWeight: "700", color: colors.text, marginTop: 4 },
   phaseNum: { fontSize: 12, color: colors.textMuted, marginTop: 4 },
   appealBanner: {
     flexDirection: "row",
@@ -163,6 +193,6 @@ const styles = StyleSheet.create({
   aiHintText: { flex: 1, fontSize: 13, color: colors.textSecondary },
   errorWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, gap: spacing.md },
   errorText: { fontSize: 15, color: colors.textSecondary, textAlign: "center" },
-  backBtn: { backgroundColor: colors.terracotta, paddingHorizontal: 24, paddingVertical: 12, borderRadius: radius.md },
-  backText: { color: colors.paper, fontWeight: "700" },
+  backBtn: { backgroundColor: colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: radius.md },
+  backText: { color: "#fff", fontWeight: "700" },
 });

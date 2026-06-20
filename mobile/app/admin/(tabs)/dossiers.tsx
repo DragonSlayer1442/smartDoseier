@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -7,12 +7,19 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen, Header } from "@/components/Screen";
-import { fetchDossiers, type Dossier } from "@/lib/api";
+import {
+  fetchDossiers,
+  fetchNotifications,
+  approveDocument,
+  type Dossier,
+  type Notification,
+} from "@/lib/api";
 import { useAdminAuth } from "@/context/AdminAuth";
 import { colors, spacing, radius, urgencyColor } from "@/constants/theme";
 
@@ -30,102 +37,125 @@ export default function AdminDossiersScreen() {
   const router = useRouter();
   const { logout } = useAdminAuth();
   const [dossiers, setDossiers] = useState<Dossier[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lastNotifCount, setLastNotifCount] = useState(0);
 
-  async function load() {
+  const load = useCallback(async () => {
     try {
-      const data = await fetchDossiers();
+      const [data, notifs] = await Promise.all([
+        fetchDossiers(),
+        fetchNotifications(true),
+      ]);
       setDossiers(data);
-      await scheduleAlerts(data);
+      setNotifications(notifs);
+
+      if (notifs.length > lastNotifCount && lastNotifCount > 0) {
+        const latest = notifs[0];
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: latest.title,
+            body: latest.message,
+            data: { dossierId: latest.dossier_id },
+          },
+          trigger: null,
+        });
+      }
+      setLastNotifCount(notifs.length);
     } finally {
       setLoading(false);
     }
-  }
-
-  async function scheduleAlerts(data: Dossier[]) {
-    const { status } = await Notifications.requestPermissionsAsync();
-    if (status !== "granted") return;
-
-    const urgent = data.filter(
-      (d) =>
-        d.days_stuck >= 14 ||
-        d.urgency_level === "CRITICAL" ||
-        (d.appeal_days_remaining !== null && d.appeal_days_remaining <= 16)
-    );
-
-    for (const [i, d] of urgent.slice(0, 3).entries()) {
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title:
-            d.appeal_days_remaining !== null
-              ? `⏰ ${d.appeal_days_remaining} ditë ankim — ${d.dossier_id}`
-              : `🚨 ${d.days_stuck} ditë bllokim — ${d.dossier_id}`,
-          body: `${d.applicant.full_name}: ${d.phase_name}`,
-          data: { dossierId: d.dossier_id },
-        },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 8 + i * 5 },
-      });
-    }
-  }
+  }, [lastNotifCount]);
 
   useEffect(() => {
     load();
-  }, []);
+    const interval = setInterval(load, 12000);
+    return () => clearInterval(interval);
+  }, [load]);
+
+  async function handleApprove(dossierId: string, docName: string) {
+    try {
+      await approveDocument(dossierId, docName);
+      Alert.alert("Miratuar", `${docName} u verifikua. Gjendja kritike mund të jetë zgjidhur.`);
+      load();
+    } catch (e) {
+      Alert.alert("Gabim", e instanceof Error ? e.message : "Dështoi");
+    }
+  }
 
   const urgent = dossiers
-    .filter((d) => ["CRITICAL", "HIGH"].includes(d.urgency_level))
+    .filter((d) => ["CRITICAL", "HIGH", "MEDIUM"].includes(d.urgency_level))
     .sort((a, b) => b.days_stuck - a.days_stuck);
 
   return (
     <Screen edges={["top"]}>
       <View style={styles.topBar}>
-        <Header title="Dosje Urgjente" subtitle={`${urgent.length} kërkojnë vëmendje`} />
+        <Header title="Admin Inbox" subtitle={`${notifications.length} njoftime të reja`} />
         <TouchableOpacity onPress={logout} style={styles.logout}>
           <Ionicons name="log-out-outline" size={22} color={colors.textMuted} />
         </TouchableOpacity>
       </View>
 
-      {loading ? (
-        <ActivityIndicator color={colors.bureauRed} style={{ marginTop: 40 }} />
+      {notifications.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.notifBar} contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: 8 }}>
+          {notifications.slice(0, 5).map((n) => (
+            <TouchableOpacity
+              key={n.id}
+              style={styles.notifChip}
+              onPress={() => router.push(`/citizen/track/${n.dossier_id}`)}
+            >
+              <Ionicons name="notifications" size={14} color={colors.warning} />
+              <Text style={styles.notifText} numberOfLines={2}>{n.title}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+
+      {loading && dossiers.length === 0 ? (
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.bureauRed} />}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
         >
-          {urgent.map((d) => (
-            <TouchableOpacity
-              key={d.dossier_id}
-              style={styles.card}
-              onPress={() => router.push(`/citizen/track/${d.dossier_id}`)}
-            >
-              <View style={[styles.stripe, { backgroundColor: urgencyColor(d.urgency_level) }]} />
-              <View style={styles.cardBody}>
-                <View style={styles.cardHeader}>
-                  <Text style={styles.cardId}>{d.dossier_id}</Text>
-                  <Text style={[styles.badge, { color: urgencyColor(d.urgency_level) }]}>
-                    {d.urgency_level}
+          {urgent.map((d) => {
+            const pending = d.documents.filter((doc) => doc.status === "PendingReview");
+            return (
+              <TouchableOpacity
+                key={d.dossier_id}
+                style={styles.card}
+                onPress={() => router.push(`/citizen/track/${d.dossier_id}`)}
+              >
+                <View style={[styles.stripe, { backgroundColor: urgencyColor(d.urgency_level) }]} />
+                <View style={styles.cardBody}>
+                  <View style={styles.cardHeader}>
+                    <Text style={styles.cardId}>{d.dossier_id}</Text>
+                    <Text style={[styles.badge, { color: urgencyColor(d.urgency_level) }]}>
+                      {d.urgency_level}
+                    </Text>
+                  </View>
+                  <Text style={styles.name}>{d.applicant.full_name}</Text>
+                  <Text style={styles.phase}>Faza {d.current_phase}: {d.phase_name}</Text>
+                  {pending.map((doc) => (
+                    <TouchableOpacity
+                      key={doc.document_name}
+                      style={styles.approveBtn}
+                      onPress={(e) => {
+                        e.stopPropagation?.();
+                        handleApprove(d.dossier_id, doc.document_name);
+                      }}
+                    >
+                      <Ionicons name="checkmark-circle" size={16} color="#fff" />
+                      <Text style={styles.approveText}>Mirato {doc.document_name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  <Text style={styles.warning} numberOfLines={2}>
+                    {d.ai_engine_metadata.process_bottleneck_warning}
                   </Text>
                 </View>
-                <Text style={styles.name}>{d.applicant.full_name}</Text>
-                <Text style={styles.phase}>Faza {d.current_phase}: {d.phase_name}</Text>
-                <View style={styles.stats}>
-                  <View style={styles.stat}>
-                    <Ionicons name="time-outline" size={14} color={colors.critical} />
-                    <Text style={styles.statText}>{d.days_stuck} ditë bllokim</Text>
-                  </View>
-                  {d.appeal_days_remaining !== null && (
-                    <View style={styles.stat}>
-                      <Ionicons name="alarm-outline" size={14} color={colors.high} />
-                      <Text style={styles.statText}>{d.appeal_days_remaining}d ankim</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.warning} numberOfLines={2}>
-                  {d.ai_engine_metadata.process_bottleneck_warning}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))}
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       )}
     </Screen>
@@ -135,24 +165,47 @@ export default function AdminDossiersScreen() {
 const styles = StyleSheet.create({
   topBar: { flexDirection: "row", alignItems: "flex-start" },
   logout: { padding: spacing.lg, paddingTop: spacing.md + 8 },
+  notifBar: { maxHeight: 72, marginBottom: spacing.sm },
+  notifChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.warning + "20",
+    borderRadius: radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    maxWidth: 200,
+    borderWidth: 1,
+    borderColor: colors.warning + "40",
+  },
+  notifText: { fontSize: 11, color: colors.paper, flex: 1 },
   list: { padding: spacing.lg, paddingBottom: 100, gap: spacing.md },
   card: {
     flexDirection: "row",
-    backgroundColor: colors.inkLight,
+    backgroundColor: colors.bgLight,
     borderRadius: radius.lg,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: colors.inkMuted,
+    borderColor: colors.glassBorder,
   },
   stripe: { width: 5 },
   cardBody: { flex: 1, padding: spacing.md },
   cardHeader: { flexDirection: "row", justifyContent: "space-between" },
-  cardId: { fontSize: 12, fontFamily: "monospace", color: colors.terracotta },
+  cardId: { fontSize: 12, fontFamily: "monospace", color: colors.primaryLight },
   badge: { fontSize: 11, fontWeight: "800" },
   name: { fontSize: 18, fontWeight: "700", color: colors.paper, marginTop: 6 },
   phase: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
-  stats: { flexDirection: "row", gap: 16, marginTop: 10 },
-  stat: { flexDirection: "row", alignItems: "center", gap: 4 },
-  statText: { fontSize: 12, fontWeight: "600", color: colors.textSecondary },
-  warning: { fontSize: 12, color: colors.high, marginTop: 8, lineHeight: 16 },
+  approveBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.success,
+    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginTop: 8,
+    alignSelf: "flex-start",
+  },
+  approveText: { fontSize: 12, fontWeight: "700", color: "#fff" },
+  warning: { fontSize: 12, color: colors.warning, marginTop: 8, lineHeight: 16 },
 });

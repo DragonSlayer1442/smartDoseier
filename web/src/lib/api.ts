@@ -1,4 +1,4 @@
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 export class ApiError extends Error {
   constructor(message: string, public status?: number) {
@@ -37,6 +37,7 @@ export interface Dossier {
     document_name: string;
     status: string;
     verification_source?: string;
+    uploaded_by?: string;
     extracted_meta: Record<string, unknown> | null;
   }>;
   ai_engine_metadata: {
@@ -105,11 +106,13 @@ export async function postChat(
 export async function extractDocument(
   dossierId: string,
   file: File,
-  documentName = "Çertifikatë Pronësie"
-): Promise<unknown> {
+  documentName = "Çertifikatë Pronësie",
+  uploadedBy = "admin"
+): Promise<{ extracted_meta: Record<string, unknown>; dossier: Dossier }> {
   const form = new FormData();
   form.append("dossier_id", dossierId);
   form.append("document_name", documentName);
+  form.append("uploaded_by", uploadedBy);
   form.append("file", file);
   return request("/api/documents/extract", { method: "POST", body: form });
 }
@@ -127,6 +130,8 @@ export async function generateDocument(dossierId: string): Promise<{
   track_url: string;
   qr_code_base64: string;
   letter_type: string;
+  html?: string;
+  download_filename?: string;
 }> {
   return request("/api/documents/generate", {
     method: "POST",
@@ -137,4 +142,63 @@ export async function generateDocument(dossierId: string): Promise<{
 
 export async function fetchAnalytics(): Promise<BottleneckAnalytics> {
   return request<BottleneckAnalytics>("/api/analytics/bottlenecks");
+}
+
+export interface Notification {
+  id: string;
+  type: string;
+  dossier_id: string;
+  title: string;
+  message: string;
+  urgency_before?: string;
+  urgency_after?: string;
+  read: boolean;
+  created_at: string;
+}
+
+export async function fetchNotifications(unreadOnly = false): Promise<Notification[]> {
+  return request(`/api/notifications?unread_only=${unreadOnly}`);
+}
+
+export async function patchDossier(
+  id: string,
+  patch: Partial<Pick<Dossier, "current_phase" | "phase_name" | "days_stuck" | "urgency_level">>
+): Promise<Dossier> {
+  return request(`/api/dossiers/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function approveDocument(
+  dossierId: string,
+  documentName: string
+): Promise<{ dossier: Dossier }> {
+  return request("/api/documents/approve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dossier_id: dossierId, document_name: documentName }),
+  });
+}
+
+export async function fetchSampleDocument(dossierId: string): Promise<{
+  title: string;
+  content: string;
+  track_url: string;
+  qr_code_base64: string;
+  html: string;
+  download_filename: string;
+}> {
+  return request(`/api/documents/sample/${dossierId}`);
+}
+
+export function downloadHtml(filename: string, html: string) {
+  const blob = new Blob([html], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }

@@ -4,14 +4,16 @@ import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { Upload, FileImage, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { extractDocument } from "@/lib/api";
+import { extractDocument, type Dossier } from "@/lib/api";
 
 interface DocumentDropzoneProps {
   dossierId: string;
+  documentName?: string;
   onExtracted?: () => void;
+  onUpdated?: (dossier: Dossier) => void;
 }
 
-export function DocumentDropzone({ dossierId, onExtracted }: DocumentDropzoneProps) {
+export function DocumentDropzone({ dossierId, documentName = "Çertifikatë Familjare", onExtracted, onUpdated }: DocumentDropzoneProps) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,10 +24,9 @@ export function DocumentDropzone({ dossierId, onExtracted }: DocumentDropzonePro
       setLoading(true);
       setError(null);
       try {
-        const res = (await extractDocument(dossierId, files[0])) as {
-          extracted_meta: Record<string, unknown>;
-        };
+        const res = await extractDocument(dossierId, files[0], documentName);
         setResult(res.extracted_meta);
+        onUpdated?.(res.dossier);
         onExtracted?.();
       } catch (e) {
         setError(e instanceof Error ? e.message : "Extraction failed");
@@ -33,7 +34,7 @@ export function DocumentDropzone({ dossierId, onExtracted }: DocumentDropzonePro
         setLoading(false);
       }
     },
-    [dossierId, onExtracted]
+    [dossierId, documentName, onExtracted, onUpdated]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({

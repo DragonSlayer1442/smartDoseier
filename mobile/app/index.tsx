@@ -1,140 +1,110 @@
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Link } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { colors, spacing, radius } from "@/constants/theme";
 import { getApiDisplayUrl } from "@/lib/config";
 
-const { width } = Dimensions.get("window");
-
 export default function HomeScreen() {
   return (
     <Screen edges={["top", "bottom"]}>
-      <LinearGradient
-        colors={[colors.ink, colors.inkLight, colors.ink]}
-        style={styles.gradient}
-      >
-        {/* Decorative stamp */}
-        <View style={styles.stamp}>
-          <Text style={styles.stampText}>DI</Text>
-        </View>
-
+      <View style={styles.wrap}>
         <View style={styles.hero}>
-          <Text style={styles.eyebrow}>INNOVATION4ALBANIA · 2026</Text>
-          <Text style={styles.title}>Dosja{"\n"}Inteligjente</Text>
+          <View style={styles.logo}>
+            <Text style={styles.logoText}>PF</Text>
+          </View>
+          <Text style={styles.title}>PropertyFlow AI</Text>
           <Text style={styles.subtitle}>
-            Transparencë dixhitale për procedurat e pronës — nga sporteli te qytetari.
+            Track your property dossier or manage cases as an official
           </Text>
         </View>
 
         <View style={styles.cards}>
-          <Link href="/citizen/scan" asChild>
-            <TouchableOpacity style={styles.card} activeOpacity={0.9}>
-              <View style={[styles.cardIcon, { backgroundColor: colors.sage + "30" }]}>
-                <Ionicons name="qr-code" size={28} color={colors.sageLight} />
+          <Link href="/citizen/login" asChild>
+            <TouchableOpacity style={styles.card} activeOpacity={0.85}>
+              <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="person" size={26} color={colors.primary} />
               </View>
-              <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>Pamja e Qytetarit</Text>
+              <View style={styles.cardBody}>
+                <Text style={styles.cardTitle}>I'm a Citizen</Text>
                 <Text style={styles.cardDesc}>
-                  Skano QR · Ndiq dosjen · Shpjegime AI në gjuhë të thjeshtë
+                  Log in with your NID to see only your dossier, upload documents, and get AI help
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            </TouchableOpacity>
+          </Link>
+
+          <Link href="/citizen/scan" asChild>
+            <TouchableOpacity style={styles.card} activeOpacity={0.85}>
+              <View style={[styles.iconWrap, { backgroundColor: colors.successSoft }]}>
+                <Ionicons name="qr-code" size={26} color={colors.success} />
+              </View>
+              <View style={styles.cardBody}>
+                <Text style={styles.cardTitle}>Scan QR Code</Text>
+                <Text style={styles.cardDesc}>
+                  No login — scan the QR on your official letter to open your dossier
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </TouchableOpacity>
           </Link>
 
           <Link href="/admin" asChild>
-            <TouchableOpacity style={styles.card} activeOpacity={0.9}>
-              <View style={[styles.cardIcon, { backgroundColor: colors.bureauRed + "25" }]}>
-                <Ionicons name="shield-checkmark" size={28} color={colors.bureauRed} />
+            <TouchableOpacity style={[styles.card, styles.adminCard]} activeOpacity={0.85}>
+              <View style={[styles.iconWrap, { backgroundColor: colors.errorSoft }]}>
+                <Ionicons name="shield-checkmark" size={26} color={colors.error} />
               </View>
-              <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>Paneli i Drejtuesit</Text>
-                <Text style={styles.cardDesc}>
-                  Miratime mobile · Skanim dokumentesh · Njoftime urgjente
-                </Text>
+              <View style={styles.cardBody}>
+                <Text style={styles.cardTitle}>Government Official</Text>
+                <Text style={styles.cardDesc}>Approve documents, notifications, all dossiers</Text>
               </View>
-              <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </TouchableOpacity>
           </Link>
         </View>
 
-        <View style={styles.footer}>
-          <View style={styles.statusDot} />
-          <Text style={styles.footerText}>API: {getApiDisplayUrl()}</Text>
-        </View>
-      </LinearGradient>
+        <Text style={styles.footer}>Server: {getApiDisplayUrl()}</Text>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: { flex: 1, paddingHorizontal: spacing.lg },
-  stamp: {
-    position: "absolute",
-    top: 60,
-    right: spacing.lg,
+  wrap: { flex: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  hero: { alignItems: "center", paddingTop: spacing.xl, paddingBottom: spacing.lg },
+  logo: {
     width: 56,
     height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: colors.terracotta + "50",
+    borderRadius: 16,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
-    transform: [{ rotate: "-12deg" }],
+    marginBottom: spacing.md,
   },
-  stampText: { fontSize: 18, fontWeight: "900", color: colors.terracotta, letterSpacing: 2 },
-  hero: { paddingTop: spacing.xxl + 20, paddingBottom: spacing.xl },
-  eyebrow: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: colors.terracotta,
-    letterSpacing: 2,
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: width > 380 ? 42 : 36,
-    fontWeight: "900",
-    color: colors.paper,
-    lineHeight: width > 380 ? 48 : 42,
-    letterSpacing: -1,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: colors.textSecondary,
-    lineHeight: 24,
-    marginTop: spacing.md,
-    maxWidth: 320,
-  },
-  cards: { gap: spacing.md },
+  logoText: { fontSize: 22, fontWeight: "900", color: "#fff" },
+  title: { fontSize: 26, fontWeight: "800", color: colors.text },
+  subtitle: { fontSize: 15, color: colors.textSecondary, textAlign: "center", marginTop: 8, lineHeight: 22, maxWidth: 300 },
+  cards: { gap: spacing.md, flex: 1 },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.inkLight,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.inkMuted,
+    backgroundColor: colors.bgCard,
+    borderRadius: radius.lg,
+    padding: spacing.md,
     gap: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  cardIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardContent: { flex: 1 },
-  cardTitle: { fontSize: 17, fontWeight: "700", color: colors.paper },
+  adminCard: { marginTop: spacing.sm },
+  iconWrap: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  cardBody: { flex: 1 },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
   cardDesc: { fontSize: 13, color: colors.textSecondary, marginTop: 4, lineHeight: 18 },
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: "auto",
-    paddingBottom: spacing.lg,
-  },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.sage },
-  footerText: { fontSize: 11, color: colors.textMuted, fontFamily: "monospace" },
+  footer: { fontSize: 11, color: colors.textMuted, textAlign: "center", fontFamily: "monospace" },
 });

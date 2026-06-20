@@ -1,0 +1,24 @@
+[
+  {
+    "id": "67bb46be",
+    "type": "document_upload",
+    "dossier_id": "DOS-2026-EKB-001",
+    "title": "Dokument i ri nga qytetari",
+    "message": "Çertifikatë Familjare u ngarkua për dosjen DOS-2026-EKB-001. Kërkon miratim.",
+    "urgency_before": "HIGH",
+    "urgency_after": null,
+    "read": false,
+    "created_at": "2026-06-20T12:03:34.266493+00:00"
+  },
+  {
+    "id": "d54213e5",
+    "type": "document_approved",
+    "dossier_id": "DOS-2026-EKB-001",
+    "title": "Dokument i miratuar",
+    "message": "Çertifikatë Familjare u miratua. Urgjenca: HIGH → MEDIUM",
+    "urgency_before": "HIGH",
+    "urgency_after": "MEDIUM",
+    "read": false,
+    "created_at": "2026-06-20T12:05:43.526012+00:00"
+  }
+]

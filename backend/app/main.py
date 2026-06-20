@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import analytics, audit, chat, dossiers, documents
+from app.routers import analytics, audit, auth, chat, citizen, dossiers, documents, notifications
 
 load_dotenv()
 
@@ -30,6 +30,9 @@ app.include_router(chat.router, prefix="/api", tags=["chat"])
 app.include_router(documents.router, prefix="/api", tags=["documents"])
 app.include_router(audit.router, prefix="/api", tags=["audit"])
 app.include_router(analytics.router, prefix="/api", tags=["analytics"])
+app.include_router(notifications.router, prefix="/api", tags=["notifications"])
+app.include_router(auth.router, prefix="/api", tags=["auth"])
+app.include_router(citizen.router, prefix="/api", tags=["citizen"])
 
 
 @app.get("/api/health")

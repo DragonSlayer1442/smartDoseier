@@ -1,47 +1,48 @@
-/** Civic institutional palette — inspired by Albanian public archives & official documents */
+/** PropertyFlow — clean, accessible civic UI */
 export const colors = {
-  ink: "#0B1F3A",
-  inkLight: "#132D4F",
-  inkMuted: "#1E3A5F",
-  paper: "#F7F3EB",
-  paperDim: "#E8E2D6",
-  terracotta: "#C4724A",
-  terracottaLight: "#D4896A",
-  bureauRed: "#C41E3A",
-  sage: "#3D6B59",
-  sageLight: "#4F8A72",
-  gold: "#B8952E",
-  textPrimary: "#F7F3EB",
-  textSecondary: "#A8B8C8",
-  textMuted: "#6B7D8F",
-  critical: "#E63946",
-  high: "#E76F51",
-  medium: "#F4A261",
-  low: "#8EA4B8",
+  bg: "#F8FAFC",
+  bgCard: "#FFFFFF",
+  bgMuted: "#F1F5F9",
+  primary: "#4F46E5",
+  primaryLight: "#6366F1",
+  primarySoft: "#EEF2FF",
+  success: "#059669",
+  successSoft: "#ECFDF5",
+  warning: "#D97706",
+  warningSoft: "#FFFBEB",
+  error: "#DC2626",
+  errorSoft: "#FEF2F2",
+  text: "#0F172A",
+  textSecondary: "#475569",
+  textMuted: "#94A3B8",
+  border: "#E2E8F0",
+  // legacy
+  ink: "#F8FAFC",
+  inkLight: "#FFFFFF",
+  inkMuted: "#E2E8F0",
+  paper: "#0F172A",
+  terracotta: "#4F46E5",
+  terracottaLight: "#6366F1",
+  bureauRed: "#DC2626",
+  sage: "#059669",
+  sageLight: "#10B981",
+  gold: "#D97706",
+  critical: "#DC2626",
+  high: "#EA580C",
+  medium: "#CA8A04",
+  low: "#64748B",
   white: "#FFFFFF",
-  overlay: "rgba(11, 31, 58, 0.85)",
+  glass: "#FFFFFF",
+  glassBorder: "#E2E8F0",
+  overlay: "rgba(15, 23, 42, 0.5)",
 };
 
-export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 48,
-};
-
-export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-  full: 999,
-};
+export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 };
+export const radius = { sm: 8, md: 12, lg: 16, xl: 20, full: 999 };
 
 export const typography = {
-  hero: { fontSize: 32, fontWeight: "800" as const, letterSpacing: -0.5 },
-  title: { fontSize: 22, fontWeight: "700" as const },
+  hero: { fontSize: 28, fontWeight: "800" as const },
+  title: { fontSize: 20, fontWeight: "700" as const },
   subtitle: { fontSize: 16, fontWeight: "600" as const },
   body: { fontSize: 15, fontWeight: "400" as const, lineHeight: 22 },
   caption: { fontSize: 12, fontWeight: "500" as const },
@@ -54,5 +55,14 @@ export function urgencyColor(level: string): string {
     case "HIGH": return colors.high;
     case "MEDIUM": return colors.medium;
     default: return colors.low;
+  }
+}
+
+export function urgencyBg(level: string): string {
+  switch (level) {
+    case "CRITICAL": return colors.errorSoft;
+    case "HIGH": return colors.warningSoft;
+    case "MEDIUM": return "#FEFCE8";
+    default: return colors.bgMuted;
   }
 }

@@ -4,8 +4,8 @@
     "procedure_type": "Privatizimi i Banesave (EKB)",
     "current_phase": 3,
     "phase_name": "Verifikimi i kushteve ligjore",
-    "days_stuck": 18,
-    "urgency_level": "HIGH",
+    "days_stuck": 8,
+    "urgency_level": "MEDIUM",
     "appeal_days_remaining": null,
     "applicant": {
       "full_name": "Sokol Rama",
@@ -31,6 +31,18 @@
         "status": "Completed",
         "date": "2026-04-22",
         "notes": "Aplikimi u dorëzua fizikisht në sportel"
+      },
+      {
+        "phase": 3,
+        "status": "Updated",
+        "date": "2026-06-20",
+        "notes": "Qytetari ngarkoi 'Çertifikatë Familjare' — në pritje të miratimit."
+      },
+      {
+        "phase": 3,
+        "status": "Updated",
+        "date": "2026-06-20",
+        "notes": "Administratori miratoi 'Çertifikatë Familjare'."
       }
     ],
     "documents": [
@@ -45,16 +57,23 @@
       },
       {
         "document_name": "Çertifikatë Familjare",
-        "status": "Missing",
-        "verification_source": "Manual Entry",
-        "extracted_meta": null
+        "status": "Verified",
+        "verification_source": "Admin Approved",
+        "extracted_meta": {
+          "document_type": null,
+          "registration_number": null,
+          "date_issued": null,
+          "owner_name": null,
+          "members_count": null
+        },
+        "uploaded_by": "citizen"
       }
     ],
     "ai_engine_metadata": {
       "legal_basis": "VKM 179/2020 dhe VKM 898/2020",
       "financial_audit_prediction": "Income is under 9,000 Lek. Automatically qualifies for 100% market price reduction on land value once family certificate is verified.",
-      "process_bottleneck_warning": "CRITICAL: Missing Family Certificate blocks legal verification. No direct API with civil registry.",
-      "next_step_action": "Request digital copy of missing Family Certificate from e-Albania repository or prompt user via mobile dispatcher."
+      "process_bottleneck_warning": "OK: Të gjitha dokumentet e kërkuara janë verifikuar. Gjendja kritike u zgjidh.",
+      "next_step_action": "Dosja është gati për fazën tjetër. Përditësoni fazën ose gjeneroni kontratën."
     }
   },
   {

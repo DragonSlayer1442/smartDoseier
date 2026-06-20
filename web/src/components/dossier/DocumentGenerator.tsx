@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Loader2, QrCode } from "lucide-react";
+import { Download, FileText, Loader2, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { generateDocument } from "@/lib/api";
+import { generateDocument, downloadHtml } from "@/lib/api";
 
 interface DocumentGeneratorProps {
   dossierId: string;
@@ -15,6 +15,8 @@ export function DocumentGenerator({ dossierId }: DocumentGeneratorProps) {
     track_url: string;
     qr_code_base64: string;
     letter_type: string;
+    html?: string;
+    download_filename?: string;
   } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -51,8 +53,20 @@ export function DocumentGenerator({ dossierId }: DocumentGeneratorProps) {
           <pre className="mt-4 whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-300">
             {letter.content}
           </pre>
-          <div className="mt-4 flex items-end justify-between border-t border-slate-700 pt-4">
-            <p className="text-xs text-slate-500">{letter.track_url}</p>
+          <div className="mt-4 flex items-end justify-between border-t border-slate-700 pt-4 gap-4">
+            <div>
+              <p className="text-xs text-slate-500">{letter.track_url}</p>
+              {letter.html && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => downloadHtml(letter.download_filename ?? "contract.html", letter.html!)}
+                >
+                  Download Contract (HTML/PDF)
+                </Button>
+              )}
+            </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`data:image/png;base64,${letter.qr_code_base64}`}

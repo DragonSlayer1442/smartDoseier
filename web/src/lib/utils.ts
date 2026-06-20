@@ -33,12 +33,12 @@ export function getPhases(procedureType: string): string[] {
 export function urgencyColor(level: string): string {
   switch (level) {
     case "CRITICAL":
-      return "bg-red-500/20 text-red-300 border-red-500/40";
+      return "bg-red-50 text-red-700 border-red-200";
     case "HIGH":
-      return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      return "bg-orange-50 text-orange-700 border-orange-200";
     case "MEDIUM":
-      return "bg-yellow-500/20 text-yellow-200 border-yellow-500/30";
+      return "bg-yellow-50 text-yellow-800 border-yellow-200";
     default:
-      return "bg-slate-500/20 text-slate-300 border-slate-500/30";
+      return "bg-slate-100 text-slate-600 border-slate-200";
   }
 }

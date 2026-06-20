@@ -137,11 +137,9 @@ export default function ScanScreen() {
         )}
 
         <View style={styles.quickRow}>
-          {["DOS-2026-EKB-001", "DOS-2026-SHP-003", "DOS-2026-EKB-101"].map((id) => (
-            <TouchableOpacity key={id} style={styles.quickChip} onPress={() => openDossier(id)}>
-              <Text style={styles.quickText}>{id.replace("DOS-2026-", "")}</Text>
-            </TouchableOpacity>
-          ))}
+          <Text style={styles.demoHint}>
+            Demo QR on official letter: DOS-2026-EKB-001
+          </Text>
         </View>
       </View>
     </Screen>
@@ -207,14 +205,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   openBtnText: { fontSize: 16, fontWeight: "700", color: colors.paper },
-  quickRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: spacing.sm },
-  quickChip: {
-    backgroundColor: colors.inkLight,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.inkMuted,
-  },
-  quickText: { fontSize: 12, color: colors.textSecondary, fontFamily: "monospace" },
+  demoHint: { fontSize: 12, color: colors.textMuted, textAlign: "center", fontStyle: "italic" },
 });

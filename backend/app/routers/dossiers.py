@@ -11,6 +11,9 @@ class DossierPatch(BaseModel):
     phase_name: str | None = None
     days_stuck: int | None = None
     urgency_level: str | None = None
+    documents: list | None = None
+    workflow_history: list | None = None
+    ai_engine_metadata: dict | None = None
 
 
 @router.get("/dossiers")

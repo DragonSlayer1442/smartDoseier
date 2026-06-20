@@ -8,18 +8,19 @@ export default function CitizenLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: colors.ink,
-          borderTopColor: colors.inkMuted,
+          backgroundColor: colors.bgCard,
+          borderTopColor: colors.border,
           borderTopWidth: 1,
           height: 64,
           paddingBottom: 8,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: colors.terracotta,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}
     >
+      <Tabs.Screen name="login" options={{ href: null }} />
       <Tabs.Screen
         name="scan"
         options={{

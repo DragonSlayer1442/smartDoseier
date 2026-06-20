@@ -57,21 +57,21 @@ export function AIChatPanel({ dossierId, initialPrompt }: AIChatPanelProps) {
   }
 
   return (
-    <div className="flex h-full min-h-[400px] flex-col rounded-xl border border-slate-700 bg-slate-900/80">
-      <div className="border-b border-slate-700 px-4 py-3">
+    <div className="flex h-full min-h-[400px] flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-200 px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-5 w-5 text-amber-400" />
-          <h3 className="font-semibold text-slate-100">Asistenti AI — Dosja Inteligjente</h3>
+          <Bot className="h-5 w-5 text-indigo-600" />
+          <h3 className="font-semibold text-slate-900">AI Assistant</h3>
         </div>
         {dossierId && (
-          <p className="mt-1 text-xs text-slate-500">Kontekst: {dossierId}</p>
+          <p className="mt-1 text-xs text-slate-500">Context: {dossierId}</p>
         )}
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="flex-1 space-y-3 overflow-y-auto p-4 bg-slate-50/50">
         {messages.length === 0 && (
           <p className="text-sm text-slate-500">
-            Pyetni për statusin e dosjes, bllokimet, ose rregullat ligjore...
+            Ask about dossier status, bottlenecks, or legal rules...
           </p>
         )}
         {messages.map((msg, i) => (
@@ -80,13 +80,13 @@ export function AIChatPanel({ dossierId, initialPrompt }: AIChatPanelProps) {
             className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             {msg.role === "assistant" && (
-              <Bot className="mt-1 h-4 w-4 shrink-0 text-amber-400" />
+              <Bot className="mt-1 h-4 w-4 shrink-0 text-indigo-600" />
             )}
             <div
               className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
                 msg.role === "user"
-                  ? "bg-slate-700 text-slate-100"
-                  : "bg-slate-800 text-slate-200"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-white border border-slate-200 text-slate-800"
               }`}
             >
               {msg.content}
@@ -97,15 +97,15 @@ export function AIChatPanel({ dossierId, initialPrompt }: AIChatPanelProps) {
           </div>
         ))}
         {loading && (
-          <div className="flex items-center gap-2 text-slate-400">
+          <div className="flex items-center gap-2 text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span className="text-sm">Duke analizuar...</span>
+            <span className="text-sm">Analyzing...</span>
           </div>
         )}
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-slate-700 p-3">
+      <div className="border-t border-slate-200 p-3 bg-white">
         <div className="flex gap-2">
           <Textarea
             value={input}

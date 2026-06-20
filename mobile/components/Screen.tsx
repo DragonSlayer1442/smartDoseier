@@ -31,8 +31,8 @@ export function Header({ title, subtitle, badge, badgeColor }: HeaderProps) {
         {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
       {badge && (
-        <View style={[styles.badge, { backgroundColor: (badgeColor ?? colors.terracotta) + "30" }]}>
-          <Text style={[styles.badgeText, { color: badgeColor ?? colors.terracotta }]}>{badge}</Text>
+        <View style={[styles.badge, { backgroundColor: (badgeColor ?? colors.primary) + "18" }]}>
+          <Text style={[styles.badgeText, { color: badgeColor ?? colors.primary }]}>{badge}</Text>
         </View>
       )}
     </View>
@@ -40,7 +40,7 @@ export function Header({ title, subtitle, badge, badgeColor }: HeaderProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.ink },
+  screen: { flex: 1, backgroundColor: colors.bg },
   header: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   headerText: { flex: 1 },
-  title: { fontSize: 26, fontWeight: "800", color: colors.paper, letterSpacing: -0.3 },
+  title: { fontSize: 24, fontWeight: "800", color: colors.text, letterSpacing: -0.3 },
   subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
   badge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, marginLeft: 8 },
   badgeText: { fontSize: 11, fontWeight: "700" },
