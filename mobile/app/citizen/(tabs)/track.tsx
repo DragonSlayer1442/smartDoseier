@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
-import { useRouter, Link } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen, Header } from "@/components/Screen";
 import { fetchCitizenDossiers, type Dossier } from "@/lib/api";
@@ -28,10 +28,7 @@ export default function TrackListScreen() {
     setLoading(true);
     try {
       setError(null);
-      if (!session) {
-        setDossiers([]);
-        return;
-      }
+      if (!session) return;
       const data = await fetchCitizenDossiers(session.nid);
       setDossiers(data);
     } catch (e) {
@@ -46,34 +43,19 @@ export default function TrackListScreen() {
     load();
   }, [session?.nid]);
 
-  if (!session) {
-    return (
-      <Screen edges={["top"]}>
-        <Header title="Dosja Ime" subtitle="Kërkohet hyrja" />
-        <View style={styles.empty}>
-          <Ionicons name="lock-closed-outline" size={48} color={colors.textMuted} />
-          <Text style={styles.emptyTitle}>Hyni me NID</Text>
-          <Text style={styles.emptyText}>
-            Identifikohuni me NID për të parë dosjet tuaja, ngarkuar dokumente dhe ndjekur fazën.
-          </Text>
-          <Link href="/citizen/login" asChild>
-            <TouchableOpacity style={styles.primaryBtn}>
-              <Text style={styles.primaryBtnText}>Hyr me NID</Text>
-            </TouchableOpacity>
-          </Link>
-        </View>
-      </Screen>
-    );
+  function handleLogout() {
+    logout();
+    router.replace("/citizen/login");
   }
 
   return (
     <Screen edges={["top"]}>
       <View style={styles.topRow}>
         <Header
-          title={`Përshëndetje, ${session.name.split(" ")[0]}`}
+          title={`Përshëndetje, ${session?.name.split(" ")[0] ?? "Qytetar"}`}
           subtitle="Dosjet tuaja"
         />
-        <TouchableOpacity onPress={logout} style={styles.logout}>
+        <TouchableOpacity onPress={handleLogout} style={styles.logout}>
           <Ionicons name="log-out-outline" size={22} color={colors.textMuted} />
         </TouchableOpacity>
       </View>
@@ -139,13 +121,6 @@ export default function TrackListScreen() {
 const styles = StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "flex-start" },
   logout: { padding: spacing.lg, paddingTop: spacing.md + 4 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, gap: spacing.md },
-  emptyTitle: { fontSize: 20, fontWeight: "700", color: colors.text },
-  emptyText: { fontSize: 14, color: colors.textSecondary, textAlign: "center", lineHeight: 20 },
-  primaryBtn: { backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 14, borderRadius: radius.md, marginTop: spacing.md },
-  primaryBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
-  secondaryBtn: { paddingVertical: 12 },
-  secondaryBtnText: { color: colors.primary, fontWeight: "600" },
   errorBox: { marginHorizontal: spacing.lg, marginBottom: spacing.sm, backgroundColor: colors.errorSoft, padding: spacing.md, borderRadius: radius.md },
   errorText: { fontSize: 13, color: colors.error },
   retry: { fontSize: 13, fontWeight: "700", color: colors.primary, marginTop: 4 },

@@ -21,6 +21,7 @@ import {
   type Dossier,
   type Notification,
 } from "@/lib/api";
+import { filterAdminNotifications } from "@/lib/citizenNotifications";
 import { useAdminAuth } from "@/context/AdminAuth";
 import { colors, spacing, radius, urgencyColor } from "@/constants/theme";
 
@@ -48,11 +49,12 @@ export default function AdminDossiersScreen() {
         fetchDossiers(),
         fetchNotifications(true),
       ]);
+      const adminNotifs = filterAdminNotifications(notifs);
       setDossiers(data);
-      setNotifications(notifs);
+      setNotifications(adminNotifs);
 
-      if (notifs.length > lastNotifCount && lastNotifCount > 0) {
-        const latest = notifs[0];
+      if (adminNotifs.length > lastNotifCount && lastNotifCount > 0) {
+        const latest = adminNotifs[0];
         await Notifications.scheduleNotificationAsync({
           content: {
             title: latest.title,
@@ -62,7 +64,7 @@ export default function AdminDossiersScreen() {
           trigger: null,
         });
       }
-      setLastNotifCount(notifs.length);
+      setLastNotifCount(adminNotifs.length);
     } finally {
       setLoading(false);
     }

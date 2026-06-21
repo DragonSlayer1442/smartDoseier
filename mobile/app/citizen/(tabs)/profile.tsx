@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
-import { useRouter, Redirect } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { fetchCitizenDossiers, type Dossier } from "@/lib/api";
@@ -42,12 +42,14 @@ export default function ProfileScreen() {
     load();
   }, [session?.nid]);
 
-  if (!session) {
-    return <Redirect href="/citizen/login" />;
-  }
-
   const missingTotal = dossiers.reduce((n, d) => n + countMissing(d), 0);
   const sample = dossiers[0];
+  const familyCount = sample?.applicant.family_members_count;
+
+  function handleLogout() {
+    logout();
+    router.replace("/citizen/login");
+  }
 
   return (
     <Screen edges={["top"]}>
@@ -56,10 +58,10 @@ export default function ProfileScreen() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{session.name.charAt(0)}</Text>
+          <Text style={styles.avatarText}>{(session?.name ?? "?").charAt(0)}</Text>
         </View>
-        <Text style={styles.name}>{session.name}</Text>
-        <Text style={styles.nid}>NID: {session.nid}</Text>
+        <Text style={styles.name}>{session?.name}</Text>
+        <Text style={styles.nid}>NID: {session?.nid}</Text>
         {sample?.applicant.phone && (
           <Text style={styles.phone}>{sample.applicant.phone}</Text>
         )}
@@ -76,10 +78,15 @@ export default function ProfileScreen() {
             <Text style={styles.statLabel}>Dok. në pritje</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={styles.statNum}>{sample?.applicant.family_members_count ?? "—"}</Text>
-            <Text style={styles.statLabel}>Anëtarë</Text>
+            <Text style={styles.statNum}>{familyCount ?? "—"}</Text>
+            <Text style={styles.statLabel}>Anëtarë familje</Text>
           </View>
         </View>
+        {familyCount != null && (
+          <Text style={styles.statHint}>
+            Persona të deklaruar në çertifikatën familjare (për llogaritjen e të ardhurave EKB)
+          </Text>
+        )}
 
         <Text style={styles.sectionTitle}>Dosjet e mia</Text>
         {loading && dossiers.length === 0 ? (
@@ -111,7 +118,7 @@ export default function ProfileScreen() {
           })
         )}
 
-        <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={20} color={colors.error} />
           <Text style={styles.logoutText}>Dil nga llogaria</Text>
         </TouchableOpacity>
@@ -153,6 +160,14 @@ const styles = StyleSheet.create({
   },
   statNum: { fontSize: 22, fontWeight: "800", color: colors.primary },
   statLabel: { fontSize: 11, color: colors.textMuted, marginTop: 4, textAlign: "center" },
+  statHint: {
+    fontSize: 11,
+    color: colors.textMuted,
+    textAlign: "center",
+    lineHeight: 16,
+    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.sm,
+  },
   sectionTitle: {
     alignSelf: "flex-start",
     fontSize: 13,

@@ -165,6 +165,12 @@ export async function fetchNotifications(unreadOnly = true) {
   return request<Notification[]>(`/api/notifications?unread_only=${unreadOnly}`);
 }
 
+export async function markNotificationRead(notificationId: string) {
+  return request<Notification>(`/api/notifications/${notificationId}/read`, {
+    method: "POST",
+  });
+}
+
 export async function approveDocument(dossierId: string, documentName: string) {
   return request<{ dossier: Dossier }>("/api/documents/approve", {
     method: "POST",

@@ -69,6 +69,13 @@ async def extract_document(
             message=f"{document_name} u ngarkua për dosjen {dossier_id}. Kërkon miratim.",
             urgency_before=urgency_before,
         )
+        notification_store.add_notification(
+            notification_type="citizen_upload_ack",
+            dossier_id=dossier_id,
+            title="Dokument i dërguar",
+            message=f"{document_name} u ngarkua me sukses. Zyrtari do ta shqyrtojë së shpejti.",
+            urgency_before=urgency_before,
+        )
     elif updated_dossier.get("_urgency_changed"):
         notification_store.add_notification(
             notification_type="urgency_resolved",
@@ -139,6 +146,14 @@ def approve_document(body: ApproveDocumentRequest):
         dossier_id=body.dossier_id,
         title="Dokument i miratuar",
         message=f"{body.document_name} u miratua. Urgjenca: {urgency_before} → {saved['urgency_level']}",
+        urgency_before=urgency_before,
+        urgency_after=saved["urgency_level"],
+    )
+    notification_store.add_notification(
+        notification_type="citizen_status",
+        dossier_id=body.dossier_id,
+        title="Dokument i miratuar",
+        message=f"{body.document_name} u verifikua nga zyrtari. Kontrolloni fazën e re të dosjes.",
         urgency_before=urgency_before,
         urgency_after=saved["urgency_level"],
     )
