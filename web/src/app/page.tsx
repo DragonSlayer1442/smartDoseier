@@ -1,5 +1,5 @@
-import { OrbitHome } from "@/components/orbit/OrbitHome";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return <OrbitHome />;
+  redirect("/dashboard");
 }

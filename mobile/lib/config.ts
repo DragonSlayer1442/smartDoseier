@@ -1,8 +1,8 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-const API_PORT = "8080";
-let cachedUrl: string | null = null;
+const API_PORT = "8000";
+let cachedUrl: string | undefined;
 
 function parseHost(uri: string | undefined | null): string | null {
   if (!uri) return null;
@@ -33,29 +33,23 @@ export function getApiUrl(): string {
   if (cachedUrl) return cachedUrl;
 
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
+  let url: string;
+
   if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
-    cachedUrl = envUrl;
-    return cachedUrl;
+    url = envUrl;
+  } else if (Platform.OS === "android" && !Constants.isDevice) {
+    url = `http://10.0.2.2:${API_PORT}`;
+  } else {
+    const metroHost = getMetroHost();
+    if (metroHost) {
+      url = `http://${metroHost}:${API_PORT}`;
+    } else {
+      url = envUrl ?? `http://localhost:${API_PORT}`;
+    }
   }
 
-  if (Platform.OS === "android" && !Constants.isDevice) {
-    cachedUrl = `http://10.0.2.2:${API_PORT}`;
-    return cachedUrl;
-  }
-
-  const metroHost = getMetroHost();
-  if (metroHost) {
-    cachedUrl = `http://${metroHost}:${API_PORT}`;
-    return cachedUrl;
-  }
-
-  if (Platform.OS === "web" || (Platform.OS === "ios" && !Constants.isDevice)) {
-    cachedUrl = envUrl ?? `http://localhost:${API_PORT}`;
-    return cachedUrl;
-  }
-
-  cachedUrl = envUrl ?? `http://localhost:${API_PORT}`;
-  return cachedUrl;
+  cachedUrl = url;
+  return url;
 }
 
 export function getApiDisplayUrl(): string {

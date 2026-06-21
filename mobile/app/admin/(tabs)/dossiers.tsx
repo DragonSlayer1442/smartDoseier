@@ -17,6 +17,7 @@ import {
   fetchDossiers,
   fetchNotifications,
   approveDocument,
+  sendDossierWhatsApp,
   type Dossier,
   type Notification,
 } from "@/lib/api";
@@ -73,10 +74,30 @@ export default function AdminDossiersScreen() {
     return () => clearInterval(interval);
   }, [load]);
 
+  async function handleSendWhatsApp(dossierId: string) {
+    try {
+      const res = await sendDossierWhatsApp(dossierId);
+      const mode = res.whatsapp?.mode;
+      const setup = res.whatsapp?.setup as { activate_url?: string; steps?: string[] } | undefined;
+      let msg =
+        mode === "twilio_whatsapp"
+          ? `Statusi u dërgua me WhatsApp te ${res.phone}`
+          : mode === "twilio_sms_fallback"
+            ? `WhatsApp jo aktiv — u dërgua me SMS te ${res.phone}`
+            : `Simulim te ${res.phone}`;
+      if (setup?.activate_url && mode === "twilio_sms_fallback") {
+        msg += `\n\nPër WhatsApp: aktivizoni sandbox-in Twilio dhe dërgoni 'join <kodi>' te +14155238886.`;
+      }
+      Alert.alert("Njoftim", msg);
+    } catch (e) {
+      Alert.alert("Gabim", e instanceof Error ? e.message : "Dështoi dërgimi");
+    }
+  }
+
   async function handleApprove(dossierId: string, docName: string) {
     try {
       await approveDocument(dossierId, docName);
-      Alert.alert("Miratuar", `${docName} u verifikua. Gjendja kritike mund të jetë zgjidhur.`);
+      Alert.alert("Miratuar", `${docName} u verifikua. Dosja kalon në fazën tjetër nëse të gjitha dokumentet janë OK.`);
       load();
     } catch (e) {
       Alert.alert("Gabim", e instanceof Error ? e.message : "Dështoi");
@@ -140,15 +161,19 @@ export default function AdminDossiersScreen() {
                     <TouchableOpacity
                       key={doc.document_name}
                       style={styles.approveBtn}
-                      onPress={(e) => {
-                        e.stopPropagation?.();
-                        handleApprove(d.dossier_id, doc.document_name);
-                      }}
+                      onPress={() => handleApprove(d.dossier_id, doc.document_name)}
                     >
                       <Ionicons name="checkmark-circle" size={16} color="#fff" />
                       <Text style={styles.approveText}>Mirato {doc.document_name}</Text>
                     </TouchableOpacity>
                   ))}
+                  <TouchableOpacity
+                    style={styles.waBtn}
+                    onPress={() => handleSendWhatsApp(d.dossier_id)}
+                  >
+                    <Ionicons name="logo-whatsapp" size={16} color="#fff" />
+                    <Text style={styles.approveText}>Dërgo statusin e kontratës</Text>
+                  </TouchableOpacity>
                   <Text style={styles.warning} numberOfLines={2}>
                     {d.ai_engine_metadata.process_bottleneck_warning}
                   </Text>
@@ -178,11 +203,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.warning + "40",
   },
-  notifText: { fontSize: 11, color: colors.paper, flex: 1 },
+  notifText: { fontSize: 11, color: colors.text, flex: 1 },
   list: { padding: spacing.lg, paddingBottom: 100, gap: spacing.md },
   card: {
     flexDirection: "row",
-    backgroundColor: colors.bgLight,
+    backgroundColor: colors.bgMuted,
     borderRadius: radius.lg,
     overflow: "hidden",
     borderWidth: 1,
@@ -193,7 +218,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: "row", justifyContent: "space-between" },
   cardId: { fontSize: 12, fontFamily: "monospace", color: colors.primaryLight },
   badge: { fontSize: 11, fontWeight: "800" },
-  name: { fontSize: 18, fontWeight: "700", color: colors.paper, marginTop: 6 },
+  name: { fontSize: 18, fontWeight: "700", color: colors.text, marginTop: 6 },
   phase: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
   approveBtn: {
     flexDirection: "row",
@@ -207,5 +232,16 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   approveText: { fontSize: 12, fontWeight: "700", color: "#fff" },
+  waBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#25D366",
+    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginTop: 8,
+    alignSelf: "flex-start",
+  },
   warning: { fontSize: 12, color: colors.warning, marginTop: 8, lineHeight: 16 },
 });

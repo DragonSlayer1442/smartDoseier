@@ -32,47 +32,44 @@ export function DocumentGenerator({ dossierId }: DocumentGeneratorProps) {
 
   return (
     <div className="space-y-4">
-      <Button onClick={generate} disabled={loading}>
-        {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <FileText className="h-4 w-4" />
-        )}
-        Gjenero Vendim / Njoftim VKM
+      <Button onClick={generate} disabled={loading} className="w-full">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+        Gjenero dosjen zyrtare (Vendim / VKM)
       </Button>
 
       {letter && (
-        <div className="rounded-lg border border-slate-700 bg-slate-900/60 p-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-100">{letter.letter_type}</h3>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="border-b border-slate-100 bg-slate-50 px-4 py-3 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900 text-sm">{letter.letter_type}</h3>
+            <span className="inline-flex items-center gap-1 text-xs text-indigo-600 font-medium">
               <QrCode className="h-4 w-4" />
-              QR Verifikimi
-            </div>
+              QR: {letter.track_url}
+            </span>
           </div>
-          <pre className="mt-4 whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-300">
-            {letter.content}
-          </pre>
-          <div className="mt-4 flex items-end justify-between border-t border-slate-700 pt-4 gap-4">
-            <div>
-              <p className="text-xs text-slate-500">{letter.track_url}</p>
-              {letter.html && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-2"
-                  onClick={() => downloadHtml(letter.download_filename ?? "contract.html", letter.html!)}
-                >
-                  Download Contract (HTML/PDF)
-                </Button>
-              )}
-            </div>
+          <div className="p-4 flex flex-col sm:flex-row gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`data:image/png;base64,${letter.qr_code_base64}`}
               alt="QR Code"
-              className="h-20 w-20 rounded bg-white p-1"
+              className="h-28 w-28 rounded-lg border border-slate-200 bg-white p-2 shrink-0 mx-auto sm:mx-0"
             />
+            <div className="flex-1 text-xs text-slate-600 leading-relaxed">
+              <p>Dokument me layout zyrtar A4. Shkarkoni HTML dhe printoni (Ctrl+P → Save as PDF).</p>
+              <p className="mt-2 font-mono text-indigo-700">{letter.track_url}</p>
+              {letter.html && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() =>
+                    downloadHtml(letter.download_filename ?? "dosje_zyrtare.html", letter.html!)
+                  }
+                >
+                  <Download className="h-4 w-4 mr-1" />
+                  Shkarko dosjen zyrtare
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       )}

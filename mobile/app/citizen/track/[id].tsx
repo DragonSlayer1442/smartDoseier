@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -6,42 +6,77 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Alert,
+  Image,
 } from "react-native";
+import { fetchDossier, approveDocument, sendDossierWhatsApp, documentFileUrl, type Dossier } from "@/lib/api";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { DocumentUpload } from "@/components/DocumentUpload";
-import { fetchDossier, type Dossier } from "@/lib/api";
 import { canAccessDossier, useCitizenAuth } from "@/context/CitizenAuth";
-import { useCitizen } from "@/context/CitizenContext";
+import { useAdminAuth } from "@/context/AdminAuth";
 import { TimelineTracker } from "@/components/TimelineTracker";
 import { PlainLanguageWidget } from "@/components/PlainLanguageWidget";
-import { NotificationDispatcher } from "@/components/NotificationDispatcher";
 import { colors, spacing, radius, urgencyColor } from "@/constants/theme";
 
 export default function TrackDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { session } = useCitizenAuth();
-  const { lastDossierId } = useCitizen();
+  const { isAuthenticated: isAdmin } = useAdminAuth();
   const [dossier, setDossier] = useState<Dossier | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [denied, setDenied] = useState(false);
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     if (!id) return;
+    setLoading(true);
     fetchDossier(id)
       .then((d) => {
-        if (!canAccessDossier(d.dossier_id, d.applicant.nid, session, lastDossierId)) {
+        if (!canAccessDossier(d.dossier_id, d.applicant.nid, session, isAdmin)) {
           setDenied(true);
           return;
         }
+        setDenied(false);
         setDossier(d);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Gabim"))
       .finally(() => setLoading(false));
-  }, [id, session, lastDossierId]);
+  }, [id, session, isAdmin]);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  async function handleApprove(docName: string) {
+    if (!dossier) return;
+    try {
+      await approveDocument(dossier.dossier_id, docName);
+      Alert.alert("Miratuar", `${docName} u verifikua.`);
+      reload();
+    } catch (e) {
+      Alert.alert("Gabim", e instanceof Error ? e.message : "Dështoi");
+    }
+  }
+
+  async function handleSendWhatsApp() {
+    if (!dossier) return;
+    try {
+      const res = await sendDossierWhatsApp(dossier.dossier_id);
+      const mode = res.whatsapp?.mode;
+      const msg =
+        mode === "twilio_whatsapp"
+          ? `Statusi u dërgua me WhatsApp te ${res.phone}`
+          : mode === "twilio_sms_fallback"
+            ? `U dërgua me SMS te ${res.phone}`
+            : `Simulim te ${res.phone}`;
+      Alert.alert("Njoftim", msg);
+    } catch (e) {
+      Alert.alert("Gabim", e instanceof Error ? e.message : "Dështoi dërgimi");
+    }
+  }
 
   if (loading) {
     return (
@@ -57,10 +92,10 @@ export default function TrackDetailScreen() {
         <View style={styles.errorWrap}>
           <Ionicons name="lock-closed" size={48} color={colors.textMuted} />
           <Text style={styles.errorText}>
-            Nuk keni akses në këtë dosje. Hyni me NID tuaj ose skanoni QR-në tuaj.
+            Nuk keni akses në këtë dosje. Hyni me NID tuaj për të parë vetëm dosjet e tua.
           </Text>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.replace("/citizen/login")}>
-            <Text style={styles.backText}>Hyr</Text>
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+            <Text style={styles.backText}>Kthehu</Text>
           </TouchableOpacity>
         </View>
       </Screen>
@@ -82,12 +117,20 @@ export default function TrackDetailScreen() {
   }
 
   const urgency = urgencyColor(dossier.urgency_level);
+  const pending = dossier.documents.filter((doc) => doc.status === "PendingReview");
 
   return (
     <Screen edges={["top"]}>
       <TouchableOpacity style={styles.back} onPress={() => router.back()}>
         <Ionicons name="arrow-back" size={22} color={colors.text} />
       </TouchableOpacity>
+
+      {isAdmin && (
+        <View style={styles.adminBar}>
+          <Ionicons name="shield-checkmark" size={16} color={colors.error} />
+          <Text style={styles.adminBarText}>Pamje administratori — të gjitha dosjet</Text>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Hero card */}
@@ -120,10 +163,41 @@ export default function TrackDetailScreen() {
         <Text style={styles.sectionTitle}>Gjurma e Procesit</Text>
         <TimelineTracker dossier={dossier} />
 
+        {isAdmin && (
+          <View style={styles.adminActions}>
+            <Text style={styles.sectionTitle}>Veprime administratori</Text>
+            {dossier.documents
+              .filter((doc) => doc.upload_file && doc.status === "PendingReview")
+              .map((doc) => (
+                <View key={`img-${doc.document_name}`} style={styles.reviewCard}>
+                  <Text style={styles.reviewTitle}>{doc.document_name} — review</Text>
+                  <Image
+                    source={{ uri: documentFileUrl(dossier.dossier_id, doc.document_name) }}
+                    style={styles.reviewImage}
+                    resizeMode="contain"
+                  />
+                </View>
+              ))}
+            {pending.map((doc) => (
+              <TouchableOpacity
+                key={doc.document_name}
+                style={styles.approveBtn}
+                onPress={() => handleApprove(doc.document_name)}
+              >
+                <Ionicons name="checkmark-circle" size={16} color="#fff" />
+                <Text style={styles.approveText}>Mirato {doc.document_name}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity style={styles.waBtn} onPress={handleSendWhatsApp}>
+              <Ionicons name="logo-whatsapp" size={16} color="#fff" />
+              <Text style={styles.approveText}>Dërgo statusin e kontratës</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         <DocumentUpload dossier={dossier} onUpdated={setDossier} />
 
         <PlainLanguageWidget dossier={dossier} />
-        <NotificationDispatcher dossier={dossier} />
 
         <View style={styles.aiHint}>
           <Ionicons name="sparkles" size={16} color={colors.terracotta} />
@@ -138,6 +212,49 @@ export default function TrackDetailScreen() {
 
 const styles = StyleSheet.create({
   back: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  adminBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    padding: spacing.sm,
+    backgroundColor: colors.errorSoft,
+    borderRadius: radius.md,
+  },
+  adminBarText: { fontSize: 12, fontWeight: "600", color: colors.error, flex: 1 },
+  adminActions: { marginBottom: spacing.lg, gap: spacing.sm },
+  reviewCard: {
+    backgroundColor: colors.bgCard,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  reviewTitle: { fontSize: 12, fontWeight: "700", color: colors.textSecondary, marginBottom: spacing.sm },
+  reviewImage: { width: "100%", height: 220, borderRadius: radius.sm, backgroundColor: colors.inkLight },
+  approveBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.success,
+    borderRadius: radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignSelf: "flex-start",
+  },
+  approveText: { fontSize: 13, fontWeight: "700", color: "#fff" },
+  waBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#25D366",
+    borderRadius: radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignSelf: "flex-start",
+  },
   content: { paddingHorizontal: spacing.lg, paddingBottom: 120 },
   hero: {
     backgroundColor: colors.bgCard,

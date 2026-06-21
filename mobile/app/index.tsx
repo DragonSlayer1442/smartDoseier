@@ -1,110 +1,107 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Link } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
-import { colors, spacing, radius } from "@/constants/theme";
-import { getApiDisplayUrl } from "@/lib/config";
+import { FolderIntro } from "@/components/FolderIntro";
+import { spacing, radius } from "@/constants/theme";
 
 export default function HomeScreen() {
   return (
-    <Screen edges={["top", "bottom"]}>
+    <Screen edges={["top", "bottom"]} style={{ backgroundColor: "#0F172A" }}>
+      <LinearGradient
+        colors={["#0F172A", "#1E1B4B", "#312E81"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={styles.glow} />
+
       <View style={styles.wrap}>
         <View style={styles.hero}>
-          <View style={styles.logo}>
-            <Text style={styles.logoText}>PF</Text>
-          </View>
-          <Text style={styles.title}>PropertyFlow AI</Text>
+          <FolderIntro />
+          <Text style={styles.eyebrow}>Dosja Inteligjente</Text>
+          <Text style={styles.welcome}>Mirë se vini</Text>
           <Text style={styles.subtitle}>
-            Track your property dossier or manage cases as an official
+            Dosja inteligjente për privatizimin e banesave dhe shpronësimin
           </Text>
         </View>
 
-        <View style={styles.cards}>
+        <View style={styles.actions}>
           <Link href="/citizen/login" asChild>
-            <TouchableOpacity style={styles.card} activeOpacity={0.85}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
-                <Ionicons name="person" size={26} color={colors.primary} />
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.cardTitle}>I'm a Citizen</Text>
-                <Text style={styles.cardDesc}>
-                  Log in with your NID to see only your dossier, upload documents, and get AI help
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-            </TouchableOpacity>
-          </Link>
-
-          <Link href="/citizen/scan" asChild>
-            <TouchableOpacity style={styles.card} activeOpacity={0.85}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.successSoft }]}>
-                <Ionicons name="qr-code" size={26} color={colors.success} />
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.cardTitle}>Scan QR Code</Text>
-                <Text style={styles.cardDesc}>
-                  No login — scan the QR on your official letter to open your dossier
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.88}>
+              <Ionicons name="person" size={22} color="#fff" />
+              <Text style={styles.primaryBtnText}>Hyr si Qytetar</Text>
             </TouchableOpacity>
           </Link>
 
           <Link href="/admin" asChild>
-            <TouchableOpacity style={[styles.card, styles.adminCard]} activeOpacity={0.85}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.errorSoft }]}>
-                <Ionicons name="shield-checkmark" size={26} color={colors.error} />
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.cardTitle}>Government Official</Text>
-                <Text style={styles.cardDesc}>Approve documents, notifications, all dossiers</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            <TouchableOpacity style={styles.secondaryBtn} activeOpacity={0.88}>
+              <Ionicons name="shield-checkmark" size={22} color="#FCA5A5" />
+              <Text style={styles.secondaryBtnText}>Hyr si Zyrtar</Text>
             </TouchableOpacity>
           </Link>
         </View>
-
-        <Text style={styles.footer}>Server: {getApiDisplayUrl()}</Text>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
-  hero: { alignItems: "center", paddingTop: spacing.xl, paddingBottom: spacing.lg },
-  logo: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing.md,
+  glow: {
+    position: "absolute",
+    top: 80,
+    alignSelf: "center",
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: "rgba(99,102,241,0.14)",
   },
-  logoText: { fontSize: 22, fontWeight: "900", color: "#fff" },
-  title: { fontSize: 26, fontWeight: "800", color: colors.text },
-  subtitle: { fontSize: 15, color: colors.textSecondary, textAlign: "center", marginTop: 8, lineHeight: 22, maxWidth: 300 },
-  cards: { gap: spacing.md, flex: 1 },
-  card: {
+  wrap: { flex: 1, paddingHorizontal: spacing.lg, justifyContent: "space-between", paddingBottom: spacing.xl },
+  hero: { alignItems: "center", paddingTop: spacing.xxl },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 2.5,
+    color: "rgba(199,210,254,0.85)",
+    textTransform: "uppercase",
+    marginTop: spacing.lg,
+  },
+  welcome: { fontSize: 28, fontWeight: "800", color: "#fff", marginTop: 8, textAlign: "center" },
+  subtitle: {
+    fontSize: 15,
+    color: "rgba(226,232,240,0.7)",
+    textAlign: "center",
+    marginTop: 10,
+    lineHeight: 22,
+    maxWidth: 300,
+  },
+  actions: { gap: spacing.md },
+  primaryBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.bgCard,
+    justifyContent: "center",
+    gap: 10,
+    backgroundColor: "#4F46E5",
     borderRadius: radius.lg,
-    padding: spacing.md,
-    gap: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    paddingVertical: 18,
+    shadowColor: "#4F46E5",
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
-  adminCard: { marginTop: spacing.sm },
-  iconWrap: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  cardBody: { flex: 1 },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
-  cardDesc: { fontSize: 13, color: colors.textSecondary, marginTop: 4, lineHeight: 18 },
-  footer: { fontSize: 11, color: colors.textMuted, textAlign: "center", fontFamily: "monospace" },
+  primaryBtnText: { fontSize: 17, fontWeight: "700", color: "#fff" },
+  secondaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderRadius: radius.lg,
+    paddingVertical: 18,
+    borderWidth: 1,
+    borderColor: "rgba(248,113,113,0.35)",
+  },
+  secondaryBtnText: { fontSize: 17, fontWeight: "700", color: "#FECACA" },
 });

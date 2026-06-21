@@ -1,4 +1,4 @@
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
   constructor(message: string, public status?: number) {
@@ -38,6 +38,8 @@ export interface Dossier {
     status: string;
     verification_source?: string;
     uploaded_by?: string;
+    upload_file?: string;
+    upload_mime?: string;
     extracted_meta: Record<string, unknown> | null;
   }>;
   ai_engine_metadata: {
@@ -194,11 +196,68 @@ export async function fetchSampleDocument(dossierId: string): Promise<{
 }
 
 export function downloadHtml(filename: string, html: string) {
-  const blob = new Blob([html], { type: "text/html" });
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+export function documentFileUrl(dossierId: string, documentName: string): string {
+  return `${API}/api/documents/file/${encodeURIComponent(dossierId)}/${encodeURIComponent(documentName)}`;
+}
+
+export async function sendDossierWhatsApp(
+  dossierId: string,
+  phone = "+355688446464"
+): Promise<{
+  sent: boolean;
+  channel: string;
+  phone: string;
+  whatsapp: { mode: string; preview?: string; note?: string };
+}> {
+  return request("/api/notifications/whatsapp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dossier_id: dossierId, phone }),
+  });
+}
+
+export async function fetchDemoQrTestDocument(): Promise<{
+  html: string;
+  download_filename: string;
+  dossier_id: string;
+  track_url: string;
+}> {
+  return request("/api/documents/demo-qr-test");
+}
+
+export async function loginCitizen(username: string, password: string) {
+  return request<{ role: string; name: string; dossier_id?: string; token: string }>("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function sendAdminOtp(phone: string) {
+  return request<{
+    session_id: string;
+    phone: string;
+    demo_code?: string;
+  }>("/api/auth/otp/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, purpose: "admin_2fa" }),
+  });
+}
+
+export async function verifyAdminOtp(sessionId: string, code: string) {
+  return request<{ role: string; name: string; token: string; phone?: string }>("/api/auth/otp/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, code }),
+  });
 }

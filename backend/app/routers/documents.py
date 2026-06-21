@@ -1,7 +1,11 @@
+from pathlib import Path
+from urllib.parse import unquote
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from app.services import dossier_store, gemini_service, notification_store, workflow_service
+from app.services import dossier_store, gemini_service, notification_store, upload_store, workflow_service
 
 router = APIRouter()
 
@@ -9,6 +13,10 @@ router = APIRouter()
 class ApproveDocumentRequest(BaseModel):
     dossier_id: str
     document_name: str
+
+
+class GenerateDocumentRequest(BaseModel):
+    dossier_id: str
 
 
 @router.post("/documents/extract")
@@ -25,6 +33,8 @@ async def extract_document(
     content = await file.read()
     mime = file.content_type or "image/jpeg"
 
+    relative_path = upload_store.save_upload(dossier_id, document_name, content, mime)
+
     try:
         extracted = gemini_service.extract_document_fields(content, mime)
     except ValueError as e:
@@ -38,6 +48,8 @@ async def extract_document(
         document_name,
         extracted,
         uploaded_by=uploaded_by,
+        upload_file=relative_path,
+        upload_mime=mime,
     )
 
     patch = {
@@ -67,7 +79,36 @@ async def extract_document(
             urgency_after=saved["urgency_level"],
         )
 
-    return {"extracted_meta": extracted, "dossier": saved}
+    return {
+        "extracted_meta": extracted,
+        "upload_file": relative_path,
+        "upload_url": f"/api/documents/file/{dossier_id}/{document_name}",
+        "dossier": saved,
+    }
+
+
+@router.get("/documents/file/{dossier_id}/{document_name:path}")
+def get_document_file(dossier_id: str, document_name: str):
+    doc_name = unquote(document_name)
+    dossier = dossier_store.get_dossier(dossier_id)
+    if not dossier:
+        raise HTTPException(status_code=404, detail="Dossier not found")
+
+    upload_path = None
+    mime = "image/jpeg"
+    for doc in dossier.get("documents", []):
+        if doc["document_name"] == doc_name and doc.get("upload_file"):
+            upload_path = upload_store.resolve_upload(doc["upload_file"])
+            mime = doc.get("upload_mime") or mime
+            break
+
+    if not upload_path:
+        upload_path = upload_store.find_upload(dossier_id, doc_name)
+
+    if not upload_path:
+        raise HTTPException(status_code=404, detail="Skedari i ngarkuar nuk u gjet")
+
+    return FileResponse(upload_path, media_type=mime, filename=upload_path.name)
 
 
 @router.post("/documents/approve")
@@ -88,6 +129,8 @@ def approve_document(body: ApproveDocumentRequest):
         "ai_engine_metadata": updated.get("ai_engine_metadata"),
         "urgency_level": updated.get("urgency_level"),
         "days_stuck": updated.get("days_stuck"),
+        "current_phase": updated.get("current_phase"),
+        "phase_name": updated.get("phase_name"),
     }
     saved = dossier_store.update_dossier(body.dossier_id, patch)
 
@@ -103,6 +146,16 @@ def approve_document(body: ApproveDocumentRequest):
     return {"dossier": saved}
 
 
+@router.post("/documents/generate")
+def generate_document(body: GenerateDocumentRequest):
+    from app.services.document_generator import generate_decision_letter
+
+    dossier = dossier_store.get_dossier(body.dossier_id)
+    if not dossier:
+        raise HTTPException(status_code=404, detail="Dossier not found")
+    return generate_decision_letter(dossier)
+
+
 @router.get("/documents/sample/{dossier_id}")
 def get_sample_document(dossier_id: str):
     from app.services.document_generator import generate_sample_packet
@@ -111,3 +164,35 @@ def get_sample_document(dossier_id: str):
     if not dossier:
         raise HTTPException(status_code=404, detail="Dossier not found")
     return generate_sample_packet(dossier)
+
+
+@router.get("/documents/demo-qr-test")
+def get_demo_qr_test_document():
+    """Download-ready demo packet for QR testing (DOS-2026-EKB-001)."""
+    from app.services.document_generator import generate_demo_qr_test_document
+
+    try:
+        return generate_demo_qr_test_document()
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+@router.get("/documents/demo-qr-test/download")
+def download_demo_qr_test_html():
+    from app.services.document_generator import generate_demo_qr_test_document
+    from fastapi.responses import HTMLResponse
+
+    try:
+        doc = generate_demo_qr_test_document()
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+    demo_dir = Path(__file__).resolve().parents[2] / "demo"
+    demo_dir.mkdir(exist_ok=True)
+    out = demo_dir / doc["download_filename"]
+    out.write_text(doc["html"], encoding="utf-8")
+
+    return HTMLResponse(
+        content=doc["html"],
+        headers={"Content-Disposition": f'attachment; filename="{doc["download_filename"]}"'},
+    )

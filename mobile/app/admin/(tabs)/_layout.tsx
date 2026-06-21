@@ -15,13 +15,13 @@ export default function AdminTabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: colors.ink,
-          borderTopColor: colors.inkMuted,
+          backgroundColor: colors.bgCard,
+          borderTopColor: colors.border,
           height: 64,
           paddingBottom: 8,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: colors.bureauRed,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}
@@ -29,18 +29,18 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="dossiers"
         options={{
-          title: "Urgjente",
+          title: "Inbox",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="alert-circle" size={size} color={color} />
+            <Ionicons name="notifications" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="camera"
         options={{
-          title: "Skano",
+          title: "Skaner",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="camera" size={size} color={color} />
+            <Ionicons name="scan" size={size} color={color} />
           ),
         }}
       />

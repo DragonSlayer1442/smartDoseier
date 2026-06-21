@@ -2,6 +2,10 @@ node_modules/
 .venv/
 .env
 .env.local
+otp_store.json
+uploads/
+smartdossier.db
+demo/
 .expo/
 __pycache__/
 *.pyc

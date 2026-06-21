@@ -21,12 +21,13 @@ export default function CitizenLayout() {
       }}
     >
       <Tabs.Screen name="login" options={{ href: null }} />
+      <Tabs.Screen name="scan" options={{ href: null }} />
       <Tabs.Screen
-        name="scan"
+        name="profile"
         options={{
-          title: "Skano",
+          title: "Profili",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="scan" size={size} color={color} />
+            <Ionicons name="person-circle" size={size} color={color} />
           ),
         }}
       />
@@ -48,10 +49,7 @@ export default function CitizenLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="track/[id]"
-        options={{ href: null }}
-      />
+      <Tabs.Screen name="track/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

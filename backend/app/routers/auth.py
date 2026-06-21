@@ -1,14 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.services import dossier_store
+from app.services import dossier_store, user_store
 
 router = APIRouter()
-
-DEMO_CREDENTIALS = {
-    "admin": {"password": "gov2026", "role": "admin", "name": "Administrator"},
-    "gov2026": {"password": "gov2026", "role": "admin", "name": "Administrator"},
-}
 
 
 class LoginRequest(BaseModel):
@@ -18,30 +13,23 @@ class LoginRequest(BaseModel):
 
 @router.post("/auth/login")
 def login(body: LoginRequest):
-    username = body.username.strip()
+    user = user_store.authenticate(body.username, body.password)
+    if user:
+        token = f"{user['role']}-{user['username']}"
+        result = {
+            "role": user["role"],
+            "name": user["name"],
+            "token": token,
+            "user_id": user["id"],
+        }
+        if user["role"] == "citizen" and user.get("nid"):
+            dossiers = dossier_store.list_dossiers()
+            match = next(
+                (d for d in dossiers if d["applicant"]["nid"].upper() == user["nid"].upper()),
+                None,
+            )
+            if match:
+                result["dossier_id"] = match["dossier_id"]
+        return result
 
-    # Admin login
-    if username in DEMO_CREDENTIALS:
-        cred = DEMO_CREDENTIALS[username]
-        if body.password == cred["password"]:
-            return {
-                "role": cred["role"],
-                "name": cred["name"],
-                "token": f"demo-{username}",
-            }
-        raise HTTPException(status_code=401, detail="Kredencialet janë të gabuara")
-
-    # Citizen login by NID
-    dossiers = dossier_store.list_dossiers()
-    for d in dossiers:
-        if d["applicant"]["nid"].upper() == username.upper():
-            if body.password in ("citizen123", d["dossier_id"][-4:]):
-                return {
-                    "role": "citizen",
-                    "name": d["applicant"]["full_name"],
-                    "dossier_id": d["dossier_id"],
-                    "token": f"citizen-{d['dossier_id']}",
-                }
-            raise HTTPException(status_code=401, detail="Kredencialet janë të gabuara")
-
-    raise HTTPException(status_code=401, detail="Përdoruesi nuk u gjet")
+    raise HTTPException(status_code=401, detail="Kredencialet janë të gabuara")

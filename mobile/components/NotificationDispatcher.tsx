@@ -1,47 +1,84 @@
 import { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Dossier } from "@/lib/api";
+import { sendDossierWhatsApp } from "@/lib/api";
 import { colors, spacing, radius } from "@/constants/theme";
 
 interface NotificationDispatcherProps {
   dossier: Dossier;
 }
 
+const DEMO_PHONE = "+355688446464";
+
 export function NotificationDispatcher({ dossier }: NotificationDispatcherProps) {
-  const [channel, setChannel] = useState<"sms" | "whatsapp" | null>(null);
+  const [sending, setSending] = useState(false);
+  const [lastResult, setLastResult] = useState<string | null>(null);
 
-  const sms = `Dosja Inteligjente: ${dossier.dossier_id} — Faza "${dossier.phase_name}". ${dossier.ai_engine_metadata.next_step_action} Gjurmo: https://smartdossier.local/track/${dossier.dossier_id}`;
+  const missing = dossier.documents.filter((d) => d.status === "Missing");
+  const pending = dossier.documents.filter((d) => d.status === "PendingReview");
 
-  const wa = `*Dosja Inteligjente*\n\nPërshëndetje ${dossier.applicant.full_name},\n\nDosja *${dossier.dossier_id}* është në: *${dossier.phase_name}*.\n\n⚠️ ${dossier.ai_engine_metadata.process_bottleneck_warning}\n\n👉 ${dossier.ai_engine_metadata.next_step_action}`;
+  const preview = [
+    `Dosja: ${dossier.dossier_id}`,
+    `Faza: ${dossier.phase_name}`,
+    missing.length ? `Mungojnë: ${missing.map((d) => d.document_name).join(", ")}` : null,
+    pending.length ? `Në pritje: ${pending.map((d) => d.document_name).join(", ")}` : null,
+    dossier.ai_engine_metadata.next_step_action,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  async function handleSendWhatsApp() {
+    setSending(true);
+    setLastResult(null);
+    try {
+      const res = await sendDossierWhatsApp(dossier.dossier_id, DEMO_PHONE);
+      const mode = res.whatsapp?.mode;
+      const msg =
+        mode === "twilio_whatsapp"
+          ? `WhatsApp u dërgua te ${res.phone}!`
+          : mode === "twilio_sms_fallback"
+            ? `WhatsApp nuk aktiv — mesazhi u dërgua me SMS te ${res.phone}`
+            : `Simulim te ${res.phone}`;
+      setLastResult(msg);
+      Alert.alert("WhatsApp", msg);
+    } catch (e) {
+      Alert.alert("Gabim", e instanceof Error ? e.message : "Dërgimi dështoi");
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Njoftim Multi-Kanal</Text>
-      <View style={styles.row}>
-        <TouchableOpacity
-          style={[styles.chip, channel === "sms" && styles.chipOn]}
-          onPress={() => setChannel("sms")}
-        >
-          <Ionicons name="phone-portrait" size={18} color={channel === "sms" ? colors.paper : colors.textSecondary} />
-          <Text style={[styles.chipText, channel === "sms" && styles.chipTextOn]}>SMS</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.chip, channel === "whatsapp" && styles.chipOn]}
-          onPress={() => setChannel("whatsapp")}
-        >
-          <Ionicons name="logo-whatsapp" size={18} color={channel === "whatsapp" ? colors.paper : colors.textSecondary} />
-          <Text style={[styles.chipText, channel === "whatsapp" && styles.chipTextOn]}>WhatsApp</Text>
-        </TouchableOpacity>
+      <View style={styles.header}>
+        <Ionicons name="logo-whatsapp" size={22} color={colors.success} />
+        <Text style={styles.title}>Njoftim WhatsApp</Text>
       </View>
-      {channel && (
-        <View style={styles.draft}>
-          <Text style={styles.draftLabel}>Draft i personalizuar</Text>
-          <Text style={styles.draftBody}>{channel === "sms" ? sms : wa}</Text>
-          <View style={styles.sent}>
-            <Ionicons name="checkmark-circle" size={16} color={colors.sage} />
-            <Text style={styles.sentText}>Gati për dërgim (simulim)</Text>
-          </View>
+      <Text style={styles.sub}>
+        Njoftime status dosjeje (Messaging API). OTP përdor Verify — jo këtë kanal.
+      </Text>
+
+      <View style={styles.draft}>
+        <Text style={styles.draftLabel}>Mesazhi automatik</Text>
+        <Text style={styles.draftBody}>{preview}</Text>
+      </View>
+
+      <TouchableOpacity style={styles.sendBtn} onPress={handleSendWhatsApp} disabled={sending}>
+        {sending ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <>
+            <Ionicons name="logo-whatsapp" size={18} color="#fff" />
+            <Text style={styles.sendText}>Dërgo WhatsApp te {DEMO_PHONE}</Text>
+          </>
+        )}
+      </TouchableOpacity>
+
+      {lastResult && (
+        <View style={styles.sent}>
+          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+          <Text style={styles.sentText}>{lastResult}</Text>
         </View>
       )}
     </View>
@@ -50,33 +87,31 @@ export function NotificationDispatcher({ dossier }: NotificationDispatcherProps)
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.inkLight,
+    backgroundColor: colors.bgCard,
     borderRadius: radius.lg,
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.inkMuted,
+    borderColor: colors.border,
     marginBottom: spacing.lg,
   },
-  title: { fontSize: 14, fontWeight: "700", color: colors.textSecondary, marginBottom: spacing.md },
-  row: { flexDirection: "row", gap: spacing.sm },
-  chip: {
-    flex: 1,
+  header: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
+  title: { fontSize: 15, fontWeight: "700", color: colors.text },
+  sub: { fontSize: 12, color: colors.textSecondary, lineHeight: 18, marginBottom: 4 },
+  mono: { fontFamily: "monospace", fontWeight: "700", color: colors.primary },
+  note: { fontSize: 11, color: colors.textMuted, fontStyle: "italic", marginBottom: spacing.md },
+  draft: { backgroundColor: colors.bgMuted, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
+  draftLabel: { fontSize: 11, color: colors.textMuted, fontWeight: "600", marginBottom: 6 },
+  draftBody: { fontSize: 13, color: colors.text, lineHeight: 20 },
+  sendBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: 14,
+    backgroundColor: "#25D366",
     borderRadius: radius.md,
-    backgroundColor: colors.inkMuted,
-    borderWidth: 1,
-    borderColor: colors.inkLight,
+    paddingVertical: 14,
   },
-  chipOn: { backgroundColor: colors.terracotta, borderColor: colors.terracottaLight },
-  chipText: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
-  chipTextOn: { color: colors.paper },
-  draft: { marginTop: spacing.md },
-  draftLabel: { fontSize: 11, color: colors.textMuted, marginBottom: 6, fontWeight: "600" },
-  draftBody: { fontSize: 13, color: colors.paper, lineHeight: 20 },
-  sent: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.md },
-  sentText: { fontSize: 12, color: colors.sage, fontWeight: "600" },
+  sendText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  sent: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.sm },
+  sentText: { fontSize: 12, color: colors.success, fontWeight: "600", flex: 1 },
 });

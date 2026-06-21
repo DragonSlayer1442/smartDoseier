@@ -1,0 +1,22 @@
+[
+  {
+    "topic": "EKB income tiers",
+    "question": "Kur kualifikohem për reduktim 100% në privatizim?",
+    "answer": "Sipas VKM 179/2020, familjet me të ardhura mujore nën 9,000 Lek kualifikohen për reduktim 100% pas verifikimit të dokumenteve."
+  },
+  {
+    "topic": "EKB documents",
+    "question": "Cilat dokumente duhen për dosjen EKB?",
+    "answer": "Çertifikatë Pronësie, Çertifikatë Familjare, vërtetim të ardhurash dhe dokument identiteti — secili me status Verifikuar nga zyrtari."
+  },
+  {
+    "topic": "SHP appeal",
+    "question": "Sa ditë ka qytetari për ankim pas njoftimit?",
+    "answer": "Afati ligjor standard është 30 ditë nga data e njoftimit zyrtar për shpronësim (SHP)."
+  },
+  {
+    "topic": "Scope",
+    "question": "A mund të më ndihmosh me receta gatimi?",
+    "answer": "Jo — asistenti mbështet vetëm dosjet e pronës (EKB/SHP) dhe procedurat e lidhura."
+  }
+]

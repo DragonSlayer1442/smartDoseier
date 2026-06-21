@@ -31,6 +31,8 @@ export interface Dossier {
     status: string;
     verification_source?: string;
     uploaded_by?: string;
+    upload_file?: string;
+    upload_mime?: string;
     extracted_meta: Record<string, unknown> | null;
   }>;
   ai_engine_metadata: {
@@ -60,6 +62,10 @@ export class ApiError extends Error {
   }
 }
 
+function cleanErrorMessage(raw: string): string {
+  return raw.replace(/\x1b\[[0-9;]*m/g, "").split("\n").map((l) => l.trim()).filter(Boolean).pop() ?? raw;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const base = getApiUrl();
   let res: Response;
@@ -75,13 +81,64 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new ApiError(typeof err.detail === "string" ? err.detail : "Kërkesa dështoi", res.status);
+    const detail = typeof err.detail === "string" ? cleanErrorMessage(err.detail) : "Kërkesa dështoi";
+    throw new ApiError(detail, res.status);
   }
   return res.json();
 }
 
 export async function checkHealth() {
   return request<{ status: string; gemini_configured: boolean }>("/api/health");
+}
+
+export async function sendOtp(phone: string, purpose = "admin_2fa") {
+  return request<{
+    session_id: string;
+    expires_in: number;
+    phone: string;
+    role: string;
+    channel: string;
+    demo_code?: string;
+    delivery: { mode: string; sent: boolean };
+  }>("/api/auth/otp/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, purpose }),
+  });
+}
+
+export async function verifyOtp(sessionId: string, code: string) {
+  return request<{ role: string; name: string; token: string; dossier_id?: string; nid?: string; phone?: string }>(
+    "/api/auth/otp/verify",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, code }),
+    }
+  );
+}
+
+export async function sendDossierWhatsApp(dossierId: string, phone = "+355688446464") {
+  return request<{
+    sent: boolean;
+    channel: string;
+    phone: string;
+    whatsapp: {
+      mode: string;
+      preview?: string;
+      setup?: { activate_url?: string; steps?: string[] };
+    };
+  }>("/api/notifications/whatsapp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, dossier_id: dossierId }),
+    }
+  );
+}
+
+/** @deprecated Use sendDossierWhatsApp — SMS is OTP-only */
+export async function sendDossierSms(phone: string, dossierId: string, channel: "sms" | "whatsapp" = "whatsapp") {
+  return sendDossierWhatsApp(dossierId, phone);
 }
 
 export async function login(username: string, password: string) {
@@ -150,6 +207,10 @@ export async function extractDocument(
     "/api/documents/extract",
     { method: "POST", body: form }
   );
+}
+
+export function documentFileUrl(dossierId: string, documentName: string): string {
+  return `${getApiUrl()}/api/documents/file/${encodeURIComponent(dossierId)}/${encodeURIComponent(documentName)}`;
 }
 
 export function parseDossierIdFromQr(data: string): string | null {

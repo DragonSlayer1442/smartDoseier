@@ -2,14 +2,15 @@
   {
     "dossier_id": "DOS-2026-EKB-001",
     "procedure_type": "Privatizimi i Banesave (EKB)",
-    "current_phase": 3,
-    "phase_name": "Verifikimi i kushteve ligjore",
-    "days_stuck": 8,
+    "current_phase": 4,
+    "phase_name": "Llogaritja e Vlerës",
+    "days_stuck": 0,
     "urgency_level": "MEDIUM",
     "appeal_days_remaining": null,
     "applicant": {
       "full_name": "Sokol Rama",
       "nid": "J40115022K",
+      "phone": "+355682223344",
       "family_members_count": 4,
       "monthly_income_lek": 8500
     },
@@ -39,7 +40,13 @@
         "notes": "Qytetari ngarkoi 'Çertifikatë Familjare' — në pritje të miratimit."
       },
       {
-        "phase": 3,
+        "phase": 4,
+        "status": "Updated",
+        "date": "2026-06-20",
+        "notes": "Të gjitha dokumentet u verifikuan — kalim automatik në fazën Llogaritja e Vlerës."
+      },
+      {
+        "phase": 4,
         "status": "Updated",
         "date": "2026-06-20",
         "notes": "Administratori miratoi 'Çertifikatë Familjare'."
@@ -60,11 +67,11 @@
         "status": "Verified",
         "verification_source": "Admin Approved",
         "extracted_meta": {
-          "document_type": null,
-          "registration_number": null,
-          "date_issued": null,
-          "owner_name": null,
-          "members_count": null
+          "document_type": "CERTIFIKATË FAMILJARE",
+          "registration_number": "255",
+          "date_issued": "20.06.2026",
+          "owner_name": "Arqile JORGJI",
+          "members_count": 3
         },
         "uploaded_by": "citizen"
       }
@@ -73,16 +80,64 @@
       "legal_basis": "VKM 179/2020 dhe VKM 898/2020",
       "financial_audit_prediction": "Income is under 9,000 Lek. Automatically qualifies for 100% market price reduction on land value once family certificate is verified.",
       "process_bottleneck_warning": "OK: Të gjitha dokumentet e kërkuara janë verifikuar. Gjendja kritike u zgjidh.",
-      "next_step_action": "Dosja është gati për fazën tjetër. Përditësoni fazën ose gjeneroni kontratën."
+      "next_step_action": "Dosja kaloi në fazën 'Llogaritja e Vlerës'. Vlerësimi financiar ose gjenerimi i kontratës."
+    }
+  },
+  {
+    "dossier_id": "DOS-2026-EKB-107",
+    "procedure_type": "Privatizimi i Banesave (EKB)",
+    "current_phase": 2,
+    "phase_name": "Dorëzimi i aplikimit",
+    "days_stuck": 5,
+    "urgency_level": "LOW",
+    "appeal_days_remaining": null,
+    "applicant": {
+      "full_name": "Sokol Rama",
+      "nid": "J40115022K",
+      "phone": "+355682223344",
+      "family_members_count": 4,
+      "monthly_income_lek": 8500
+    },
+    "property": {
+      "address": "Rruga e Elbasanit, Magazinë 2, Tiranë",
+      "cadastral_zone": "8158",
+      "base_value_lek": 320000,
+      "current_owner_institutional": "Enti Kombëtar i Banesave"
+    },
+    "workflow_history": [
+      {
+        "phase": 1,
+        "status": "Completed",
+        "date": "2026-05-20",
+        "notes": "Njoftimi publik për magazinë"
+      }
+    ],
+    "documents": [
+      {
+        "document_name": "Çertifikatë Pronësie",
+        "status": "Verified",
+        "extracted_meta": { "registration_number": "ASHK-TR-8812" }
+      },
+      {
+        "document_name": "Çertifikatë Familjare",
+        "status": "Missing",
+        "extracted_meta": null
+      }
+    ],
+    "ai_engine_metadata": {
+      "legal_basis": "VKM 179/2020",
+      "financial_audit_prediction": "Income under 9,000 Lek — 100% reduction eligible after verification.",
+      "process_bottleneck_warning": "Dosje e dytë e të njëjtit aplikant — mungon Çertifikata Familjare.",
+      "next_step_action": "Dorëzoni aplikimin dhe ngarkoni dokumentet."
     }
   },
   {
     "dossier_id": "DOS-2026-EKB-101",
     "procedure_type": "Privatizimi i Banesave (EKB)",
     "current_phase": 3,
-    "phase_name": "Verifikimi i kushteve ligjore",
-    "days_stuck": 22,
-    "urgency_level": "HIGH",
+    "phase_name": "Verifikimi Ligjor",
+    "days_stuck": 7,
+    "urgency_level": "MEDIUM",
     "appeal_days_remaining": null,
     "applicant": {
       "full_name": "Ilir Meta",
@@ -108,22 +163,31 @@
         "status": "Completed",
         "date": "2026-05-05",
         "notes": "Aplikimi i qytetarit u dorëzua plotësisht fizikisht në sportel"
+      },
+      {
+        "phase": 3,
+        "status": "Updated",
+        "date": "2026-06-20",
+        "notes": "Bllokim: mungon Çertifikata Familjare."
       }
     ],
     "documents": [
       {
         "document_name": "Çertifikatë Pronësie",
         "status": "Verified",
-        "verification_source": "ASHK-IPRO Portal",
+        "verification_source": "Gemini Vision Extract",
         "extracted_meta": {
-          "registration_number": "ASHK-TR-8812",
-          "date_issued": "2025-09-12"
-        }
+          "document_type": null,
+          "registration_number": null,
+          "date_issued": null,
+          "owner_name": null,
+          "members_count": null
+        },
+        "uploaded_by": "admin"
       },
       {
         "document_name": "Çertifikatë Familjare",
         "status": "Missing",
-        "verification_source": "Manual Entry",
         "extracted_meta": null
       },
       {
@@ -142,16 +206,16 @@
     "ai_engine_metadata": {
       "legal_basis": "VKM 179/2020 dhe VKM 898/2020",
       "financial_audit_prediction": "Income is under 9,000 Lek. Automatically qualifies for 100% market price reduction on land value once family certificate is verified.",
-      "process_bottleneck_warning": "CRITICAL: No direct API with ASHK. Verification is currently stalled due to manual confirmation loops via institutional email.",
-      "next_step_action": "Request digital copy of missing Family Certificate from e-Albania repository or prompt user via mobile dispatcher."
+      "process_bottleneck_warning": "KRITIKE: Mungon Çertifikata Familjare — dosja bllokuar në Verifikimin Ligjor.",
+      "next_step_action": "Qytetari duhet të ngarkojë Çertifikatën Familjare ose ta dorëzojë në sportel."
     }
   },
   {
     "dossier_id": "DOS-2026-EKB-102",
     "procedure_type": "Privatizimi i Banesave (EKB)",
-    "current_phase": 4,
-    "phase_name": "Llogaritja e vlerës së privatizimit",
-    "days_stuck": 3,
+    "current_phase": 3,
+    "phase_name": "Verifikimi Ligjor",
+    "days_stuck": 5,
     "urgency_level": "MEDIUM",
     "appeal_days_remaining": null,
     "applicant": {
@@ -179,8 +243,9 @@
       },
       {
         "phase": 3,
-        "status": "Completed",
-        "date": "2026-06-15"
+        "status": "Updated",
+        "date": "2026-06-18",
+        "notes": "Bllokim: mungon Çertifikata Familjare."
       }
     ],
     "documents": [
@@ -193,25 +258,23 @@
       },
       {
         "document_name": "Çertifikatë Familjare",
-        "status": "Verified",
-        "extracted_meta": {
-          "members_count": 3
-        }
+        "status": "Missing",
+        "extracted_meta": null
       }
     ],
     "ai_engine_metadata": {
       "legal_basis": "VKM 179/2020",
-      "financial_audit_prediction": "Income is between 9,000 and 14,000 Lek. Qualifies for exactly 50% market price reduction. Final calculated land price must equal 475,000 Lek.",
-      "process_bottleneck_warning": "WARNING: Calculation step is scheduled for external manual entry via a local Excel sheet with zero system audit logging trail.",
-      "next_step_action": "Execute the 'Approve Smart Calculation' button to bypass manual Excel calculation, auto-compute the 50% reduction, and commit to database."
+      "financial_audit_prediction": "Income is between 9,000 and 14,000 Lek. Qualifies for exactly 50% market price reduction once family certificate is verified.",
+      "process_bottleneck_warning": "Bllokim: mungon Çertifikata Familjare — dosja nuk mund të kalojë në llogaritjen e vlerës.",
+      "next_step_action": "Qytetari Valbona Selimi duhet të ngarkojë Çertifikatën Familjare."
     }
   },
   {
     "dossier_id": "DOS-2026-EKB-103",
     "procedure_type": "Privatizimi i Banesave (EKB)",
-    "current_phase": 2,
-    "phase_name": "Dorëzimi i aplikimit",
-    "days_stuck": 2,
+    "current_phase": 3,
+    "phase_name": "Verifikimi Ligjor",
+    "days_stuck": 4,
     "urgency_level": "LOW",
     "appeal_days_remaining": null,
     "applicant": {
@@ -244,17 +307,23 @@
       },
       {
         "document_name": "Çertifikatë Familjare",
-        "status": "Verified",
+        "status": "Missing",
+        "extracted_meta": null
+      },
+      {
+        "document_name": "Vërtetim të Ardhurash",
+        "status": "PendingReview",
+        "uploaded_by": "citizen",
         "extracted_meta": {
-          "members_count": 2
+          "monthly_income_lek": 7800
         }
       }
     ],
     "ai_engine_metadata": {
       "legal_basis": "VKM 179/2020",
-      "financial_audit_prediction": "Income under 9,000 Lek. Will qualify for 100% reduction upon completion of application delivery.",
-      "process_bottleneck_warning": "LOW: Awaiting physical delivery confirmation at EKB counter.",
-      "next_step_action": "Confirm physical application receipt and advance to legal verification phase."
+      "financial_audit_prediction": "Income under 9,000 Lek. Will qualify for 100% reduction upon document verification.",
+      "process_bottleneck_warning": "Mungon Çertifikata Familjare; Vërtetimi i të ardhurave në pritje të miratimit.",
+      "next_step_action": "Miratoni vërtetimin e të ardhurave dhe kërkoni ngarkimin e Çertifikatës Familjare."
     }
   },
   {
@@ -308,13 +377,18 @@
         "extracted_meta": {
           "members_count": 2
         }
+      },
+      {
+        "document_name": "Vërtetim të Ardhurash",
+        "status": "Missing",
+        "extracted_meta": null
       }
     ],
     "ai_engine_metadata": {
       "legal_basis": "VKM 179/2020",
       "financial_audit_prediction": "Income exceeds 14,000 Lek. Qualifies for 0% market price reduction. Final land price must equal full base value of 1,800,000 Lek.",
-      "process_bottleneck_warning": "HIGH: Excel sheet shows incorrect 50% reduction applied. Value mismatch detected — manual override without audit trail.",
-      "next_step_action": "Run legal formula auditor to flag Excel mismatch and enforce 0% reduction rule."
+      "process_bottleneck_warning": "Mungon Vërtetimi i të ardhurave — nevojitet për auditimin financiar VKM.",
+      "next_step_action": "Qytetari Dritan Hoxha duhet të dorëzojë vërtetimin e të ardhurave."
     }
   },
   {

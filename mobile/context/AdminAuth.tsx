@@ -2,36 +2,30 @@ import { createContext, useContext, useState, useCallback, type ReactNode } from
 
 interface AdminAuthContextType {
   isAuthenticated: boolean;
-  authenticate: (pin: string) => boolean;
-  authenticateBiometric: () => void;
+  adminPhone: string | null;
+  authenticateOtp: (token: string, phone: string) => void;
   logout: () => void;
 }
 
 const AdminAuthContext = createContext<AdminAuthContextType | null>(null);
 
-const DEMO_PIN = "1234";
-
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [adminPhone, setAdminPhone] = useState<string | null>(null);
 
-  const authenticate = useCallback((pin: string) => {
-    if (pin === DEMO_PIN) {
-      setIsAuthenticated(true);
-      return true;
-    }
-    return false;
-  }, []);
-
-  const authenticateBiometric = useCallback(() => {
+  const authenticateOtp = useCallback((token: string, phone: string) => {
     setIsAuthenticated(true);
+    setAdminPhone(phone);
+    void token;
   }, []);
 
-  const logout = useCallback(() => setIsAuthenticated(false), []);
+  const logout = useCallback(() => {
+    setIsAuthenticated(false);
+    setAdminPhone(null);
+  }, []);
 
   return (
-    <AdminAuthContext.Provider
-      value={{ isAuthenticated, authenticate, authenticateBiometric, logout }}
-    >
+    <AdminAuthContext.Provider value={{ isAuthenticated, adminPhone, authenticateOtp, logout }}>
       {children}
     </AdminAuthContext.Provider>
   );

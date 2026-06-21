@@ -18,6 +18,7 @@ EXPECTED_IDS = {
     "DOS-2026-EKB-104",
     "DOS-2026-EKB-105",
     "DOS-2026-EKB-106",
+    "DOS-2026-EKB-107",
     "DOS-2026-SHP-201",
     "DOS-2026-SHP-003",
     "DOS-2026-SHP-202",
@@ -38,8 +39,8 @@ def validate() -> list[str]:
     if not isinstance(data, list):
         return ["Root must be a JSON array"]
 
-    if len(data) != 12:
-        errors.append(f"Expected 12 records, got {len(data)}")
+    if len(data) != 13:
+        errors.append(f"Expected 13 records, got {len(data)}")
 
     ids = [d.get("dossier_id") for d in data]
     if len(ids) != len(set(ids)):
@@ -89,5 +90,5 @@ if __name__ == "__main__":
         for e in errs:
             print(f"  - {e}")
         sys.exit(1)
-    print("Dataset validation passed (12 records).")
+    print("Dataset validation passed (13 records).")
     sys.exit(0)

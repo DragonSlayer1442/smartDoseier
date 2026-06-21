@@ -22,8 +22,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f172a"
       },
-      "package": "com.smartdossier.app",
-      "usesCleartextTraffic": true
+      "package": "com.smartdossier.app"
     },
     "plugins": [
       "expo-router",

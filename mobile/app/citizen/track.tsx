@@ -11,14 +11,14 @@ import {
 import { useRouter, Link } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen, Header } from "@/components/Screen";
-import { fetchCitizenDossiers, fetchDossier, type Dossier } from "@/lib/api";
+import { fetchCitizenDossiers, type Dossier } from "@/lib/api";
 import { useCitizen } from "@/context/CitizenContext";
 import { useCitizenAuth } from "@/context/CitizenAuth";
 import { colors, spacing, radius, urgencyColor, urgencyBg } from "@/constants/theme";
 
 export default function TrackListScreen() {
   const router = useRouter();
-  const { setLastDossierId, lastDossierId } = useCitizen();
+  const { setLastDossierId } = useCitizen();
   const { session, logout } = useCitizenAuth();
   const [dossiers, setDossiers] = useState<Dossier[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,15 +28,12 @@ export default function TrackListScreen() {
     setLoading(true);
     try {
       setError(null);
-      if (session) {
-        const data = await fetchCitizenDossiers(session.nid);
-        setDossiers(data);
-      } else if (lastDossierId) {
-        const one = await fetchDossier(lastDossierId);
-        setDossiers([one]);
-      } else {
+      if (!session) {
         setDossiers([]);
+        return;
       }
+      const data = await fetchCitizenDossiers(session.nid);
+      setDossiers(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gabim");
       setDossiers([]);
@@ -47,26 +44,21 @@ export default function TrackListScreen() {
 
   useEffect(() => {
     load();
-  }, [session?.nid, lastDossierId]);
+  }, [session?.nid]);
 
-  if (!session && !lastDossierId) {
+  if (!session) {
     return (
       <Screen edges={["top"]}>
-        <Header title="Dosja Ime" subtitle="Kërkohet identifikimi" />
+        <Header title="Dosja Ime" subtitle="Kërkohet hyrja" />
         <View style={styles.empty}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textMuted} />
-          <Text style={styles.emptyTitle}>Hyni ose skanoni QR</Text>
+          <Text style={styles.emptyTitle}>Hyni me NID</Text>
           <Text style={styles.emptyText}>
-            Për privatësi, shihni vetëm dosjen tuaj — jo dosjet e të tjerëve.
+            Identifikohuni me NID për të parë dosjet tuaja, ngarkuar dokumente dhe ndjekur fazën.
           </Text>
           <Link href="/citizen/login" asChild>
             <TouchableOpacity style={styles.primaryBtn}>
               <Text style={styles.primaryBtnText}>Hyr me NID</Text>
-            </TouchableOpacity>
-          </Link>
-          <Link href="/citizen/scan" asChild>
-            <TouchableOpacity style={styles.secondaryBtn}>
-              <Text style={styles.secondaryBtnText}>Skano QR nga letra zyrtare</Text>
             </TouchableOpacity>
           </Link>
         </View>
@@ -78,14 +70,12 @@ export default function TrackListScreen() {
     <Screen edges={["top"]}>
       <View style={styles.topRow}>
         <Header
-          title={session ? `Përshëndetje, ${session.name.split(" ")[0]}` : "Dosja Ime"}
-          subtitle={session ? "Vetëm dosjet tuaja" : "Hapur nga QR"}
+          title={`Përshëndetje, ${session.name.split(" ")[0]}`}
+          subtitle="Dosjet tuaja"
         />
-        {session && (
-          <TouchableOpacity onPress={logout} style={styles.logout}>
-            <Ionicons name="log-out-outline" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity onPress={logout} style={styles.logout}>
+          <Ionicons name="log-out-outline" size={22} color={colors.textMuted} />
+        </TouchableOpacity>
       </View>
 
       {error && (
@@ -122,6 +112,12 @@ export default function TrackListScreen() {
                 <Text style={styles.cardPhase}>
                   Faza {d.current_phase}: {d.phase_name}
                 </Text>
+                {d.documents.some((doc) => doc.status === "Missing" || doc.status === "PendingReview") && (
+                  <Text style={styles.missingHint}>
+                    {d.documents.filter((doc) => doc.status === "Missing").length} mungon ·{" "}
+                    {d.documents.filter((doc) => doc.status === "PendingReview").length} në pritje
+                  </Text>
+                )}
                 <View style={[styles.badge, { backgroundColor: urgencyBg(d.urgency_level) }]}>
                   <Text style={[styles.badgeText, { color: urgencyColor(d.urgency_level) }]}>
                     {d.urgency_level}
@@ -168,6 +164,7 @@ const styles = StyleSheet.create({
   cardBody: { flex: 1 },
   cardId: { fontSize: 13, fontFamily: "monospace", color: colors.primary, fontWeight: "600" },
   cardPhase: { fontSize: 15, fontWeight: "600", color: colors.text, marginTop: 4 },
+  missingHint: { fontSize: 12, color: colors.warning, marginTop: 4, fontWeight: "600" },
   badge: { alignSelf: "flex-start", marginTop: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   badgeText: { fontSize: 11, fontWeight: "700" },
   noData: { textAlign: "center", color: colors.textMuted, marginTop: 40 },

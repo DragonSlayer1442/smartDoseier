@@ -33,18 +33,17 @@ export function useCitizenAuth() {
   return ctx;
 }
 
-/** Can this user view this dossier? */
+/** Can this user view this dossier? Admins: any. Citizens: must be logged in and own the dossier. */
 export function canAccessDossier(
   dossierId: string,
   applicantNid: string,
   session: CitizenSession | null,
-  scannedId: string | null
+  isAdmin = false,
 ): boolean {
-  if (session) {
-    return (
-      session.dossierIds.includes(dossierId) ||
-      session.nid.toUpperCase() === applicantNid.toUpperCase()
-    );
-  }
-  return scannedId === dossierId;
+  if (isAdmin) return true;
+  if (!session) return false;
+  return (
+    session.dossierIds.includes(dossierId) ||
+    session.nid.toUpperCase() === applicantNid.toUpperCase()
+  );
 }

@@ -8,6 +8,7 @@ import {
   fetchNotifications,
   patchDossier,
   approveDocument,
+  sendDossierWhatsApp,
   type Dossier,
   type Notification,
 } from "@/lib/api";
@@ -20,7 +21,7 @@ import {
   type KanbanColumn,
 } from "@/lib/kanban";
 import { cn, urgencyColor } from "@/lib/utils";
-import { Bell, GripVertical, RefreshCw, Search } from "lucide-react";
+import { Bell, GripVertical, RefreshCw, Search, MessageCircle } from "lucide-react";
 
 export function KanbanDashboard() {
   const router = useRouter();
@@ -91,6 +92,14 @@ export function KanbanDashboard() {
     load();
   };
 
+  const handleWhatsApp = async (dossierId: string) => {
+    try {
+      await sendDossierWhatsApp(dossierId);
+    } catch {
+      /* toast optional */
+    }
+  };
+
   const active = dossiers.filter(
     (d) => getKanbanColumn(d.current_phase, d.procedure_type) !== "Completed"
   ).length;
@@ -117,11 +126,13 @@ export function KanbanDashboard() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Operations Dashboard</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Paneli Operativ</h1>
           <p className="text-slate-500 text-sm mt-0.5">
-            Viewing: <span className="font-medium text-slate-700">{filterLabel}</span>
+            Duke shfaqur: <span className="font-medium text-slate-700">{filterLabel}</span>
             {" · "}
-            {filtered.length} shown
+            {loading && dossiers.length === 0
+              ? "Duke ngarkuar…"
+              : `${filtered.length} dosje`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -130,7 +141,7 @@ export function KanbanDashboard() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search ID or name..."
+              placeholder="Kërko ID ose emër..."
               className="rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
           </div>
@@ -146,7 +157,7 @@ export function KanbanDashboard() {
 
       <div className="flex flex-wrap gap-2">
         {[
-          { label: "All", href: "/dashboard" },
+          { label: "Të gjitha", href: "/dashboard" },
           { label: "EKB", href: "/dashboard?filter=EKB" },
           { label: "SHP", href: "/dashboard?filter=SHP" },
           { label: "Urgent", href: "/dashboard?urgency=CRITICAL,HIGH" },
@@ -277,6 +288,14 @@ export function KanbanDashboard() {
                               Approve {doc.document_name}
                             </button>
                           ))}
+                          <button
+                            type="button"
+                            onClick={() => handleWhatsApp(d.dossier_id)}
+                            className="mt-2 w-full flex items-center justify-center gap-1 rounded-md bg-[#25D366] py-1.5 text-[10px] font-bold text-white hover:bg-[#1fb855]"
+                          >
+                            <MessageCircle className="h-3 w-3" />
+                            WhatsApp status
+                          </button>
                         </div>
                       </div>
                     </div>

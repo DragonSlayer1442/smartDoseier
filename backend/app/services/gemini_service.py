@@ -3,8 +3,28 @@ import os
 from google import genai
 from google.genai import types
 
-from app.constants.chat_examples import FEW_SHOT_BLOCK, SYSTEM_TEMPLATE
+from app.constants.chat_examples import (
+    FEW_SHOT_BLOCK,
+    IN_SCOPE_HINTS,
+    OUT_OF_SCOPE_HINTS,
+    SYSTEM_TEMPLATE,
+)
 from app.services.dossier_store import load_dataset_string
+
+_OFF_TOPIC_REPLY = (
+    "Nuk mund t'ju ndihmoj me këtë temë. Unë mbështes vetëm dosjet e pronës në Shqipëri "
+    "(privatizimi EKB, shpronësimi SHP), dokumentet, fazat e procesit dhe VKM 179/2020 / 898/2020. "
+    "Pyetni për dosjen ose procedurën tuaj."
+)
+
+
+def _is_likely_out_of_scope(message: str, dossier_id: str | None) -> bool:
+    if dossier_id or message.strip().lower().startswith("analizo"):
+        return False
+    lower = message.lower()
+    if any(h in lower for h in IN_SCOPE_HINTS):
+        return False
+    return any(h in lower for h in OUT_OF_SCOPE_HINTS)
 
 _client: genai.Client | None = None
 
@@ -20,6 +40,9 @@ def get_client() -> genai.Client:
 
 
 def chat(user_message: str, dossier_id: str | None = None) -> str:
+    if _is_likely_out_of_scope(user_message, dossier_id):
+        return _OFF_TOPIC_REPLY
+
     dataset = load_dataset_string()
     contents = user_message
     if dossier_id:

@@ -95,6 +95,8 @@ def process_document_update(
     *,
     uploaded_by: str = "admin",
     status: str | None = None,
+    upload_file: str | None = None,
+    upload_mime: str | None = None,
 ) -> dict[str, Any]:
     doc_status = status or ("PendingReview" if uploaded_by == "citizen" else "Verified")
     source = (
@@ -108,29 +110,35 @@ def process_document_update(
     found = False
     for doc in documents:
         if doc["document_name"] == document_name:
-            updated_docs.append(
-                {
-                    **doc,
-                    "status": doc_status,
-                    "verification_source": source,
-                    "extracted_meta": extracted,
-                    "uploaded_by": uploaded_by,
-                }
-            )
-            found = True
-        else:
-            updated_docs.append(doc)
-
-    if not found:
-        updated_docs.append(
-            {
-                "document_name": document_name,
+            patch = {
+                **doc,
                 "status": doc_status,
                 "verification_source": source,
                 "extracted_meta": extracted,
                 "uploaded_by": uploaded_by,
             }
-        )
+            if upload_file:
+                patch["upload_file"] = upload_file
+            if upload_mime:
+                patch["upload_mime"] = upload_mime
+            updated_docs.append(patch)
+            found = True
+        else:
+            updated_docs.append(doc)
+
+    if not found:
+        new_doc: dict[str, Any] = {
+            "document_name": document_name,
+            "status": doc_status,
+            "verification_source": source,
+            "extracted_meta": extracted,
+            "uploaded_by": uploaded_by,
+        }
+        if upload_file:
+            new_doc["upload_file"] = upload_file
+        if upload_mime:
+            new_doc["upload_mime"] = upload_mime
+        updated_docs.append(new_doc)
 
     dossier["documents"] = updated_docs
 
@@ -149,6 +157,34 @@ def process_document_update(
     return dossier
 
 
+def maybe_advance_phase(dossier: dict[str, Any]) -> dict[str, Any]:
+    """When all documents verified at verification phase, advance to next step."""
+    missing = missing_documents(dossier)
+    if missing:
+        return dossier
+
+    phase = dossier.get("current_phase", 1)
+    procedure = dossier.get("procedure_type", "")
+    max_phase = 8 if "Shpronësim" in procedure else 7
+
+    # Advance from verification (3) to valuation (4) when docs complete
+    if phase == 3 and phase < max_phase:
+        dossier["current_phase"] = 4
+        dossier["phase_name"] = get_phase_name(procedure, 4)
+        dossier["days_stuck"] = max(0, dossier.get("days_stuck", 0) - 5)
+        meta = dict(dossier.get("ai_engine_metadata", {}))
+        meta["next_step_action"] = (
+            f"Dosja kaloi në fazën '{dossier['phase_name']}'. "
+            "Vlerësimi financiar ose gjenerimi i kontratës."
+        )
+        dossier["ai_engine_metadata"] = meta
+        dossier = append_workflow_note(
+            dossier,
+            f"Të gjitha dokumentet u verifikuan — kalim automatik në fazën {dossier['phase_name']}.",
+        )
+    return dossier
+
+
 def approve_document(dossier: dict[str, Any], document_name: str) -> dict[str, Any]:
     documents = dossier.get("documents", [])
     for doc in documents:
@@ -161,6 +197,7 @@ def approve_document(dossier: dict[str, Any], document_name: str) -> dict[str, A
 
     dossier["documents"] = documents
     dossier = recalc_dossier_state(dossier)
+    dossier = maybe_advance_phase(dossier)
     dossier = append_workflow_note(
         dossier,
         f"Administratori miratoi '{document_name}'.",

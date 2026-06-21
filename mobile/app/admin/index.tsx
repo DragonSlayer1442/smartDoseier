@@ -1,149 +1,165 @@
 import { useState } from "react";
 import {
-  View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
   Alert,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
-import { useRouter, Link } from "expo-router";
-import * as LocalAuthentication from "expo-local-authentication";
-import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
+import { LoginShell } from "@/components/LoginShell";
+import { sendOtp, verifyOtp } from "@/lib/api";
 import { useAdminAuth } from "@/context/AdminAuth";
 import { colors, spacing, radius } from "@/constants/theme";
 
+const DEMO_ADMIN_PHONE = "+355688446464";
+
 export default function AdminPinScreen() {
   const router = useRouter();
-  const { authenticate, authenticateBiometric } = useAdminAuth();
-  const [pin, setPin] = useState("");
+  const { authenticateOtp } = useAdminAuth();
+  const [phone, setPhone] = useState(DEMO_ADMIN_PHONE);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [demoCode, setDemoCode] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState<"phone" | "code">("phone");
 
-  async function tryBiometric() {
-    const compatible = await LocalAuthentication.hasHardwareAsync();
-    if (!compatible) {
-      Alert.alert("Biometria", "Përdorni PIN demo: 1234");
-      return;
-    }
-    const enrolled = await LocalAuthentication.isEnrolledAsync();
-    if (!enrolled) {
-      Alert.alert("Biometria", "Asnjë biometri e regjistruar. PIN: 1234");
-      return;
-    }
-    const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: "Verifikoni identitetin e drejtuesit",
-      fallbackLabel: "Përdor PIN",
-    });
-    if (result.success) {
-      authenticateBiometric();
-      router.replace("/admin/(tabs)/dossiers");
+  async function requestOtp() {
+    setLoading(true);
+    setCode("");
+    setSessionId(null);
+    try {
+      const res = await sendOtp(phone.trim(), "admin_2fa");
+      setSessionId(res.session_id);
+      setDemoCode(res.demo_code ?? null);
+      setStep("code");
+      if (res.demo_code) {
+        Alert.alert("OTP (Simulim)", `Demo kod: ${res.demo_code}`);
+      } else {
+        Alert.alert("OTP u dërgua", `Kontrolloni SMS te ${res.phone}`);
+      }
+    } catch (e) {
+      Alert.alert("Gabim", e instanceof Error ? e.message : "Dështoi dërgimi OTP");
+    } finally {
+      setLoading(false);
     }
   }
 
-  function tryPin() {
-    if (authenticate(pin)) {
+  async function confirmOtp() {
+    if (!sessionId) return;
+    setLoading(true);
+    try {
+      const res = await verifyOtp(sessionId, code.trim());
+      if (res.role !== "admin") {
+        Alert.alert("Gabim", "Ky numër nuk është i autorizuar si administrator");
+        return;
+      }
+      authenticateOtp(res.token, res.phone ?? phone);
       router.replace("/admin/(tabs)/dossiers");
-    } else {
-      Alert.alert("PIN i pasaktë", "Për demo përdorni: 1234");
-      setPin("");
+    } catch (e) {
+      Alert.alert("OTP i pasaktë", e instanceof Error ? e.message : "Provoni përsëri");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
-    <Screen>
-      <LinearGradient colors={[colors.ink, colors.inkLight]} style={styles.wrap}>
-        <Link href="/" asChild>
-          <TouchableOpacity style={styles.homeLink}>
-            <Ionicons name="home-outline" size={20} color={colors.textSecondary} />
-          </TouchableOpacity>
-        </Link>
-
-        <View style={styles.iconWrap}>
-          <Ionicons name="shield-checkmark" size={48} color={colors.bureauRed} />
-        </View>
-        <Text style={styles.title}>Akses i Drejtuesit</Text>
-        <Text style={styles.subtitle}>
-          Miratime të shpejta në lëvizje — verifikim biometrik ose PIN institucional
-        </Text>
-
-        <TouchableOpacity style={styles.bioBtn} onPress={tryBiometric} activeOpacity={0.85}>
-          <Ionicons name="finger-print" size={24} color={colors.paper} />
-          <Text style={styles.bioText}>Verifiko me Biometri</Text>
-        </TouchableOpacity>
-
-        <View style={styles.divider}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>ose PIN</Text>
-          <View style={styles.dividerLine} />
-        </View>
-
-        <TextInput
-          style={styles.input}
-          value={pin}
-          onChangeText={setPin}
-          keyboardType="number-pad"
-          secureTextEntry
-          placeholder="••••"
-          placeholderTextColor={colors.textMuted}
-          maxLength={4}
-        />
-        <TouchableOpacity style={styles.pinBtn} onPress={tryPin}>
-          <Text style={styles.pinText}>Hyr në Panel</Text>
-        </TouchableOpacity>
-
-        <Text style={styles.hint}>Demo PIN: 1234</Text>
-      </LinearGradient>
+    <Screen edges={["top"]} style={{ backgroundColor: "#0F172A" }}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <LoginShell
+          badge="Zyrtar"
+          icon="shield-checkmark"
+          iconColor="#F87171"
+          title="Verifikim 2FA"
+          subtitle="OTP me SMS — shtresë sigurie për zyrtarët e qeverisë."
+          showBack
+        >
+          {step === "phone" ? (
+            <>
+              <Text style={styles.label}>Numri i telefonit institucional</Text>
+              <TextInput
+                style={styles.input}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                placeholder="+355691234567"
+                placeholderTextColor={colors.textMuted}
+              />
+              <TouchableOpacity style={styles.btn} onPress={requestOtp} disabled={loading}>
+                {loading ? <ActivityIndicator color="#fff" /> : (
+                  <Text style={styles.btnText}>Dërgo kodin OTP</Text>
+                )}
+              </TouchableOpacity>
+              <Text style={styles.hint}>Demo admin: {DEMO_ADMIN_PHONE}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.label}>Shkruani kodin 6-shifror</Text>
+              {demoCode && (
+                <TouchableOpacity style={styles.demoBox} activeOpacity={0.9}>
+                  <Text style={styles.demoLabel}>Simulim SMS — Kodi:</Text>
+                  <Text style={styles.demoCode}>{demoCode}</Text>
+                </TouchableOpacity>
+              )}
+              <TextInput
+                style={[styles.input, styles.codeInput]}
+                value={code}
+                onChangeText={setCode}
+                keyboardType="number-pad"
+                maxLength={6}
+                placeholder="000000"
+                placeholderTextColor={colors.textMuted}
+              />
+              <TouchableOpacity style={styles.btn} onPress={confirmOtp} disabled={loading || code.length < 6}>
+                {loading ? <ActivityIndicator color="#fff" /> : (
+                  <Text style={styles.btnText}>Verifiko & Hyr</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { setStep("phone"); setCode(""); setSessionId(null); }}>
+                <Text style={styles.link}>Dërgo kod të ri</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </LoginShell>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, padding: spacing.xl, justifyContent: "center" },
-  homeLink: { position: "absolute", top: 16, left: spacing.lg },
-  iconWrap: {
-    alignSelf: "center",
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.bureauRed + "20",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing.lg,
-  },
-  title: { fontSize: 26, fontWeight: "800", color: colors.paper, textAlign: "center" },
-  subtitle: { fontSize: 14, color: colors.textSecondary, textAlign: "center", marginTop: 8, lineHeight: 20, marginBottom: spacing.xl },
-  bioBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    backgroundColor: colors.bureauRed,
-    borderRadius: radius.lg,
-    paddingVertical: 18,
-  },
-  bioText: { fontSize: 16, fontWeight: "700", color: colors.paper },
-  divider: { flexDirection: "row", alignItems: "center", marginVertical: spacing.lg, gap: 12 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: colors.inkMuted },
-  dividerText: { fontSize: 12, color: colors.textMuted, fontWeight: "600" },
+  label: { fontSize: 12, fontWeight: "700", color: colors.textSecondary, marginBottom: 8, letterSpacing: 0.5, textTransform: "uppercase" },
   input: {
-    backgroundColor: colors.inkLight,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    color: colors.paper,
-    fontSize: 28,
-    textAlign: "center",
-    letterSpacing: 12,
-    borderWidth: 1,
-    borderColor: colors.inkMuted,
-  },
-  pinBtn: {
-    backgroundColor: colors.terracotta,
+    backgroundColor: colors.bgMuted,
     borderRadius: radius.lg,
     padding: spacing.md,
-    alignItems: "center",
-    marginTop: spacing.md,
+    color: colors.text,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.md,
   },
-  pinText: { fontSize: 16, fontWeight: "700", color: colors.paper },
-  hint: { textAlign: "center", color: colors.textMuted, fontSize: 12, marginTop: spacing.lg },
+  codeInput: { fontSize: 28, textAlign: "center", letterSpacing: 8, fontWeight: "700" },
+  btn: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    paddingVertical: 16,
+    marginBottom: spacing.md,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  btnText: { fontSize: 16, fontWeight: "700", color: "#fff" },
+  hint: { textAlign: "center", color: colors.textMuted, fontSize: 12, marginTop: spacing.md },
+  demoBox: { backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, alignItems: "center", borderWidth: 1, borderColor: "#FDE68A" },
+  demoLabel: { fontSize: 12, color: colors.warning, fontWeight: "600" },
+  demoCode: { fontSize: 32, fontWeight: "900", color: colors.text, letterSpacing: 6, marginTop: 4 },
+  link: { textAlign: "center", color: colors.primary, fontWeight: "600", marginTop: spacing.sm },
 });

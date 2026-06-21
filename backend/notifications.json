@@ -20,5 +20,49 @@
     "urgency_after": "MEDIUM",
     "read": false,
     "created_at": "2026-06-20T12:05:43.526012+00:00"
+  },
+  {
+    "id": "ef79be04",
+    "type": "document_upload",
+    "dossier_id": "DOS-2026-EKB-001",
+    "title": "Dokument i ri nga qytetari",
+    "message": "Çertifikatë Familjare u ngarkua për dosjen DOS-2026-EKB-001. Kërkon miratim.",
+    "urgency_before": "HIGH",
+    "urgency_after": null,
+    "read": false,
+    "created_at": "2026-06-20T20:58:49.869569+00:00"
+  },
+  {
+    "id": "9bc15727",
+    "type": "document_approved",
+    "dossier_id": "DOS-2026-EKB-001",
+    "title": "Dokument i miratuar",
+    "message": "Çertifikatë Familjare u miratua. Urgjenca: HIGH → MEDIUM",
+    "urgency_before": "HIGH",
+    "urgency_after": "MEDIUM",
+    "read": false,
+    "created_at": "2026-06-20T20:59:26.910345+00:00"
+  },
+  {
+    "id": "e79e37b7",
+    "type": "document_upload",
+    "dossier_id": "DOS-2026-EKB-101",
+    "title": "Dokument i ri nga qytetari",
+    "message": "Çertifikatë Familjare u ngarkua për dosjen DOS-2026-EKB-101. Kërkon miratim.",
+    "urgency_before": "HIGH",
+    "urgency_after": null,
+    "read": false,
+    "created_at": "2026-06-20T21:23:56.038419+00:00"
+  },
+  {
+    "id": "4e88f25a",
+    "type": "document_approved",
+    "dossier_id": "DOS-2026-EKB-101",
+    "title": "Dokument i miratuar",
+    "message": "Çertifikatë Familjare u miratua. Urgjenca: HIGH → MEDIUM",
+    "urgency_before": "HIGH",
+    "urgency_after": "MEDIUM",
+    "read": false,
+    "created_at": "2026-06-20T21:24:33.143885+00:00"
   }
 ]
